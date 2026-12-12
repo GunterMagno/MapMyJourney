@@ -11,6 +11,7 @@ export interface ApiPaginatedResponse<T> {
   page: number;
   pageSize: number;
   totalPages: number;
+  hasMore: boolean;
 }
 
 /**

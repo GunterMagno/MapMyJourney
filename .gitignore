@@ -8,3 +8,9 @@
 /dataSources.local.xml
 
 .oculto
+
+# OpenCode / Superpowers system files (not part of the project)
+.agents/
+opencode.json
+skills-lock.json
+.superpowers/

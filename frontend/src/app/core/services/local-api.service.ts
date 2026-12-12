@@ -5,13 +5,13 @@ import {
   User,
   AuthResponse,
   Trip,
-  TripFormData,
   Expense,
   CreateExpenseDto,
   ApiPaginatedResponse
 } from '../models';
 import { DataPersistenceService } from '../../services/data-persistence.service';
 import { ItineraryDay } from '../models/itinerary.model';
+import { TripFormData } from '../../services/trip.service';
 
 /**
  * LocalApiService - Implementación de API que funciona 100% en localStorage
@@ -121,6 +121,7 @@ export class LocalApiService {
       total,
       page,
       pageSize,
+      totalPages: Math.ceil(total / pageSize),
       hasMore: start + items.length < total
     });
   }
@@ -195,6 +196,7 @@ export class LocalApiService {
       total,
       page,
       pageSize,
+      totalPages: Math.ceil(total / pageSize),
       hasMore: start + items.length < total
     });
   }

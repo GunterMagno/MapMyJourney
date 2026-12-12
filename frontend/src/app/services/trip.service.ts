@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LocalApiService } from '../core/services/local-api.service';
 import { DataPersistenceService } from './data-persistence.service';
+import { ApiPaginatedResponse } from '../core/models';
 
 export interface TripFormData {
   title: string;
@@ -80,13 +81,7 @@ export class TripService {
    * Cargar viajes paginados (usado por TripStore)
    * GET /api/trips/my-trips?page=&pageSize=
    */
-  getMyTrips(page: number = 1, pageSize: number = 10): Observable<{
-    items: Trip[];
-    total: number;
-    page: number;
-    pageSize: number;
-    hasMore: boolean;
-  }> {
+  getMyTrips(page: number = 1, pageSize: number = 10): Observable<ApiPaginatedResponse<Trip>> {
     return this.api.getMyTrips(page, pageSize);
   }
 
