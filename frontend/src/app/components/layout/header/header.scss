@@ -419,8 +419,8 @@
     animation: fadeIn var(--transition-medium);
   }
 
-  // Mobile: Mostrar hamburguesa desde max-width 640px
-  @media (max-width: 640px) {
+  // RESPONSIVE: Móvil (< 768px)
+  @media (max-width: 767px) {
     &__center {
       display: none;
     }
@@ -432,69 +432,6 @@
 
     &__hamburger {
       display: flex !important;
-    }
-  }
-
-  @media (max-width: 1024px) {
-    &__center {
-      display: none;
-    }
-
-    &__right {
-      gap: var(--spacing-3);
-    }
-  }
-
-  @media (max-width: 639px) {
-    padding: var(--spacing-3) var(--spacing-6);
-    min-height: 60px;
-
-    &__left {
-      min-width: auto;
-      order: 1;
-      gap: var(--spacing-2);
-    }
-
-    &__logo-img {
-      height: 45px;
-    }
-
-    &__logo-text {
-      display: none;
-    }
-
-    &__center {
-      display: none;
-    }
-
-    &__right {
-      order: 2;
-      gap: var(--spacing-2);
-      flex-direction: row;
-    }
-
-    &__theme-btn {
-      display: flex !important;
-      width: 35px;
-      height: 35px;
-      padding: 0;
-    }
-
-    &__hamburger {
-      display: flex !important;
-      width: 35px;
-      height: 35px;
-    }
-
-    &__btn {
-      padding: var(--spacing-1) var(--spacing-2);
-      font-size: 11px;
-      min-height: 28px;
-    }
-
-    &__btn--primary,
-    &__btn--secondary {
-      display: none;
     }
 
     &__profile {
@@ -510,33 +447,17 @@
     }
   }
 
+  // RESPONSIVE: Tablet (<= 1024px)
   @media (max-width: 1024px) {
     &__center {
       display: none;
     }
   }
 
-  @media (max-width: 768px) {
-    padding: 0 var(--spacing-4);
-    min-height: 70px;
-
-    &__right {
-      gap: var(--spacing-3);
-    }
-
-    &__btn--primary,
-    &__btn--secondary {
-      display: none;
-    }
-
-    &__hamburger {
-      display: flex !important;
-    }
-  }
-
+  // RESPONSIVE: Móvil pequeño (<= 480px)
   @media (max-width: 480px) {
     padding: 0 var(--spacing-2);
-    
+
     &__left {
       min-width: auto;
     }
@@ -599,4 +520,3 @@
     transform: scale(1) rotate(0deg);
   }
 }
-
