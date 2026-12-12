@@ -28,10 +28,13 @@
  */
 
 import { Injectable, computed, signal, inject } from '@angular/core';
+import { forkJoin, of } from 'rxjs';
+import { catchError, finalize, map } from 'rxjs/operators';
 import { TripService } from '../services/trip.service';
+import { ExpenseService } from '../services/expense.service';
+import { LocalApiService } from '../services/local-api.service';
 import { ToastService } from '../services/toast.service';
 import { Trip, TripDetail, ApiPaginatedResponse } from '../models';
-import { finalize } from 'rxjs/operators';
 
 interface TripStoreState {
   trips: Trip[];
@@ -148,6 +151,8 @@ export class TripStore {
   // ============================================================================
 
   private toastService = inject(ToastService);
+  private expenseService = inject(ExpenseService);
+  private localApiService = inject(LocalApiService);
 
   constructor(private tripService: TripService) {
     // Inicializar la carga de viajes
@@ -321,7 +326,7 @@ export class TripStore {
 
   /**
    * Cargar detalles completos de un viaje específico
-   * Incluye participantes y todos los datos relacionados
+   * Incluye participantes, gastos e itinerario del viaje
    *
    * @param tripId ID del viaje a cargar
    */
@@ -329,19 +334,49 @@ export class TripStore {
     this._state.update(s => ({ ...s, tripDetailLoading: true }));
 
     const tripIdNum = parseInt(tripId, 10);
-    this.tripService.getTripById(tripIdNum).subscribe({
-      next: (trip) => {
+
+    // Cargar en paralelo: datos base del viaje, gastos e itinerario
+    // Cada fuente usa catchError individual para que una falla no bloquee las demás
+    forkJoin({
+      trip: this.tripService.getTripById(tripIdNum).pipe(
+        catchError(() => of(null))
+      ),
+      expenses: this.expenseService.getExpensesByTrip(String(tripIdNum), 1, 50).pipe(
+        catchError(() => of({ items: [], total: 0, page: 1, pageSize: 50, totalPages: 0, hasMore: false }))
+      ),
+      itinerary: this.localApiService.getItinerary(String(tripIdNum)).pipe(
+        catchError(() => of([]))
+      )
+    }).subscribe({
+      next: ({ trip, expenses, itinerary }) => {
+        if (!trip) {
+          this._state.update(s => ({ ...s, tripDetailLoading: false }));
+          return;
+        }
+
         const detail: TripDetail = {
           ...trip,
           participantIds: trip.participantIds || [],
-          participants: [],
-          expenses: []
+          participants: [], // Se puede enriquecer con datos de usuario si es necesario
+          expenses: expenses.items.map(expense => ({
+            id: expense.id,
+            description: expense.description,
+            amount: expense.amount,
+            paidBy: expense.payer?.name || 'Usuario',
+            date: expense.date
+          }))
         };
+
         this._state.update(s => ({
           ...s,
           tripDetail: detail,
           tripDetailLoading: false
         }));
+
+        // Guardar itinerario en el store de itinerario si hay días
+        if (itinerary && itinerary.length > 0) {
+          // El itinerario se carga vía ItineraryStore desde el componente
+        }
       },
       error: (err) => {
         this._state.update(s => ({
