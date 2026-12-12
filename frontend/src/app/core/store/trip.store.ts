@@ -328,7 +328,8 @@ export class TripStore {
   loadTripDetail(tripId: string): void {
     this._state.update(s => ({ ...s, tripDetailLoading: true }));
 
-    this.tripService.getTripDetails(tripId).subscribe({
+    const tripIdNum = parseInt(tripId, 10);
+    this.tripService.getTripById(tripIdNum).subscribe({
       next: (tripDetail) => {
         this._state.update(s => ({
           ...s,

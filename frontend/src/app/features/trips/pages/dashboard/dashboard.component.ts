@@ -110,20 +110,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
    * Construye los datos del dashboard a partir de los datos del backend
    */
   private buildDashboardData(trip: any, expensesResponse: any): DashboardData {
-    // Procesar gastos del backend
+    // Procesar gastos del backend (ApiPaginatedResponse tiene .items)
     const expenses = Array.isArray(expensesResponse) 
       ? expensesResponse 
-      : expensesResponse?.content || [];
+      : expensesResponse?.items || [];
 
     let totalExpenses = 0;
     const expenseItems = expenses.slice(0, 3).map((expense: any) => {
       totalExpenses += expense.amount || 0;
-      // Obtener el nombre del que pagó desde paidBy.name o paidByUserName (compatibilidad)
-      const paidByName = expense.paidBy?.name || expense.paidByUserName || 'Usuario desconocido';
+      // Obtener el nombre del que pagó desde ExpenseWithDetails.payer
+      const paidByName = expense.payer?.name || 'Usuario desconocido';
       return {
         description: expense.description || 'Gasto sin descripción',
         paidBy: paidByName,
-        date: this.formatDate(expense.expenseDate),
+        date: this.formatDate(expense.date),
         amount: expense.amount || 0
       };
     });

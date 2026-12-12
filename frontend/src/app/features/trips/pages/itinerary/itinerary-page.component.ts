@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { CdkDragDrop, DragDropModule } from '@angular/cdk/drag-drop';
 import { ItineraryStore } from '../../../../core/store/itinerary.store';
-import { TripService } from '../../../../core/services/trip.service';
+import { TripService } from '../../../../services/trip.service';
 import { ItineraryDay, ItineraryItem } from '../../../../core/models/itinerary.model';
 import { CreateActivityModalComponent } from './create-activity-modal/create-activity-modal.component';
 
