@@ -12,8 +12,7 @@ import {
   FormBuilder,
   FormGroup,
   ReactiveFormsModule,
-  Validators,
-  FormArray
+  Validators
 } from '@angular/forms';
 import { FormInputComponent } from '../../shared/form-input/form-input';
 import { ButtonComponent } from '../../shared/button/button';
@@ -114,12 +113,7 @@ export class SignupFormComponent implements OnInit, OnDestroy {
         bio: [
           '',
           [Validators.maxLength(500)]
-        ],
-
-        // FormArray: Dynamic phone numbers
-        phoneNumbers: this.fb.array([
-          this.createPhoneControl()
-        ])
+        ]
       },
       {
         validators: [
@@ -128,40 +122,6 @@ export class SignupFormComponent implements OnInit, OnDestroy {
         ]
       }
     );
-  }
-
-  /**
-   * Creates a single phone control for FormArray.
-   */
-  private createPhoneControl() {
-    return this.fb.group({
-      phone: ['', [
-        Validators.pattern(/^[+]?[0-9\s\-\(\)]{9,15}$/)
-      ]]
-    });
-  }
-
-  /**
-   * Gets the phone numbers FormArray.
-   */
-  get phoneNumbers(): FormArray {
-    return this.signupForm.get('phoneNumbers') as FormArray;
-  }
-
-  /**
-   * Adds a new phone number field to the FormArray.
-   */
-  addPhoneNumber(): void {
-    this.phoneNumbers.push(this.createPhoneControl());
-  }
-
-  /**
-   * Removes a phone number field from the FormArray.
-   */
-  removePhoneNumber(index: number): void {
-    if (this.phoneNumbers.length > 0) {
-      this.phoneNumbers.removeAt(index);
-    }
   }
 
   /**
