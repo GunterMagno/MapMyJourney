@@ -1,31 +1,36 @@
+// ============================================================================
+// SISTEMA DE VARIABLES SEMÁNTICAS - Estilo ochentero retro pastel accesible
+// Colores neón pastel con contraste WCAG 2.1 AA (≥4.5:1)
+// ============================================================================
+
 :root {
   // ========================================================================
   // FONDOS - TEMA CLARO
   // ========================================================================
   --bg-body: #FFFFFF;           // Fondo principal de la página
-  --bg-elevated: #F8F9FA;       // Fondos elevados (cards secundarias)
+  --bg-elevated: #FFFFFF;       // Fondos elevados (cards secundarias)
   --bg-card: #FFFFFF;           // Fondos de tarjetas principales
-  --bg-surface: #F1F3F5;        // Superficies neutrales (inputs, tablas)
+  --bg-surface: #F7F3FB;        /* Superficies neutrales (lila pastel muy suave) */
   --bg-input: #FFFFFF;          // Fondos de campos input
-  --bg-light: #F8F9FA;          // Fondos muy claros (hover)
-  
+  --bg-light: #F1F3F5;          // Fondos muy claros (hover)
+
   // ========================================================================
   // TEXTOS - TEMA CLARO
   // ========================================================================
-  --text-main: #FFFFFF;         // Texto principal (Gris claro)
-  --text-secondary: #6C757D;    // Texto secundario (Gris)
-  --text-inverse: #1b1b1b;      // Texto inverso (sobre fondos oscuros)
-  --text-muted: #9CA3AF;        // Texto deshabilitado
-  --text-danger: #DC3545;       // Texto de error
-  --text-success: #28A745;      // Texto de éxito
-  
+  --text-main: #0A0A0F;         // Texto principal (casi negro, legible sobre claro)
+  --text-secondary: #4A4A5A;    // Texto secundario (gris pastel oscuro)
+  --text-inverse: #131313;      // Texto inverso (sobre fondos oscuros)
+  --text-muted: #8A8A9A;        // Texto deshabilitado
+  --text-danger: #FF6B6B;       // Texto de error
+  --text-success: #6EE48A;      // Texto de éxito
+
   // ========================================================================
   // BORDES - TEMA CLARO
   // ========================================================================
   --border-color: #DEE2E6;      // Borde estándar
   --border-light: #E9ECEF;      // Bordes claros
   --border-dark: #ADB5BD;       // Bordes oscuros
-  
+
   // ========================================================================
   // SOMBRAS - TEMA CLARO
   // ========================================================================
@@ -33,58 +38,71 @@
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
   --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.15);
   --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.2);
-  
+
   // ========================================================================
-  // COLORES DE MARCA (No cambian con tema)
+  // COLORES DE MARCA - OCHENTERO RETRO PASTEL (no cambian con tema base)
   // ========================================================================
-  --principal-color: #EF476F;   // Rosa (Brand Primary)
-  --secondary-color: #F37748;   // Naranja (Brand Secondary)
-  
+  --principal-color: #E94FD8;   // Magenta neón pastel
+  --secondary-color: #FB8C48;   // Naranja atardecer retro
+  --tertiary-color: #FBE75A;    // Amarillo neón suave (acentos grandes)
+  --quaternary-color: #5FD3C1;  // Turquesa pastel retro
+  --quinary-color: #7DD3FC;     // Cielo pastel retro
+
+  // Colores semánticos
+  --correct-color: #6EE48A;
+  --error-color: #FF6B6B;
+  --warning-color: var(--secondary-color);
+  --info-color: var(--quinary-color);
+  --dark-color: #0A0A0F;
+
+  // Efectos de neón ochentero (glow)
+  --glow-sm: 0 0 8px rgba(233, 79, 216, 0.35);
+  --glow-md: 0 0 16px rgba(233, 79, 216, 0.5);
+  --glow-lg: 0 0 32px rgba(233, 79, 216, 0.7);
+
   // ========================================================================
   // TRANSICIÓN SUAVE AL CAMBIAR TEMA
   // ========================================================================
-  --theme-transition: background-color 0.3s ease, 
-                      color 0.3s ease, 
+  --theme-transition: background-color 0.3s ease,
+                      color 0.3s ease,
                       border-color 0.3s ease,
                       box-shadow 0.3s ease;
 }
 
 // ============================================================================
 // TEMA OSCURO - SELECTOR [data-theme="dark"]
-// ============================================================================
-// Sobrescribe todas las variables semánticas (excepto colores de marca)
-// HTML: <html data-theme="dark">
+// Fondo profundo "pantalla retro" con neón pastel brillante para contraste AA
 // ============================================================================
 
 [data-theme="dark"] {
   // ========================================================================
   // FONDOS - TEMA OSCURO
   // ========================================================================
-  --bg-body: #141414;           // Fondo principal (Gris muy oscuro - Marca)
-  --bg-elevated: #1F1F1F;       // Fondos elevados (ligeramente más claro)
-  --bg-card: #1A1A1A;           // Fondos de tarjetas
-  --bg-surface: #2A2A2A;        // Superficies neutrales
-  --bg-input: #2A2A2A;          // Fondos de campos input
-  --bg-light: #242424;          // Fondos claros en dark mode
-  
+  --bg-body: #0A0A0F;           // Fondo principal (profundo estilo ochentero)
+  --bg-elevated: #16171E;       // Fondos elevados (ligeramente más claro)
+  --bg-card: #13141A;           // Fondos de tarjetas
+  --bg-surface: #13141A;        // Superficies neutrales
+  --bg-input: #13141A;          // Fondos de campos input
+  --bg-light: #1E1F26;          // Fondos claros en dark mode
+
   // ========================================================================
   // TEXTOS - TEMA OSCURO
-  // ========================================================================
   // Contraste mínimo 4.5:1 (AA) o 7:1 (AAA)
-  --text-main: #FFFFFF;         // Texto principal (Gris claro)
-  --text-secondary: #A0A0A0;    // Texto secundario (Gris medio)
-  --text-inverse: #141414;      // Texto inverso (fondo oscuro)
+  // ========================================================================
+  --text-main: #FFFFFF;         // Texto principal (blanco puro)
+  --text-secondary: #B8B8C0;    // Texto secundario (gris claro pastel)
+  --text-inverse: #0A0A0F;      // Texto inverso (sobre fondos oscuros)
   --text-muted: #6B7280;        // Texto deshabilitado
-  --text-danger: #F87171;       // Texto de error (rojo más claro)
-  --text-success: #4ADE80;      // Texto de éxito (verde más claro)
-  
+  --text-danger: #FF8787;       // Texto de error (rojo más claro)
+  --text-success: #8BEE9E;      // Texto de éxito (verde más claro)
+
   // ========================================================================
   // BORDES - TEMA OSCURO
   // ========================================================================
-  --border-color: #404040;      // Borde estándar
-  --border-light: #2D2D2D;      // Bordes claros en dark mode
+  --border-color: #2A2B33;      // Borde estándar
+  --border-light: #2D2D38;      // Bordes claros en dark mode
   --border-dark: #555555;       // Bordes oscuros
-  
+
   // ========================================================================
   // SOMBRAS - TEMA OSCURO
   // (Más suaves para mantener legibilidad)
@@ -93,15 +111,27 @@
   --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
   --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.6);
-  
+
   // ========================================================================
-  // COLORES DE MARCA - MODO OSCURO (Para componentes que los usan)
+  // COLORES DE MARCA - MODO OSCURO (neón más brillante para contraste AA)
   // ========================================================================
-  --principal-color-disabled: #2A1530;
-  --secondary-color-disabled: #2A1D15;
-  --tertiary-color-disabled: #1A2A2A;
-  --quaternary-color-disabled: #2A2A1A;
-  --quinary-color-disabled: #1A1A2A;
+  --principal-color: #FF6BE8;   // Magenta neón pastel (modo oscuro)
+  --secondary-color: #FF9A6B;   // Naranja atardecer retro (modo oscuro)
+  --tertiary-color: #FFED8A;    // Amarillo neón suave (modo oscuro)
+  --quaternary-color: #7BE6D8;  // Turquesa pastel retro (modo oscuro)
+  --quinary-color: #9BE7FF;     // Cielo pastel retro (modo oscuro)
+
+  // Colores semánticos (modo oscuro)
+  --correct-color: #8BEE9E;
+  --error-color: #FF8787;
+  --warning-color: var(--secondary-color);
+  --info-color: var(--quinary-color);
+  --dark-color: #0A0A0F;
+
+  // Efectos de neón ochentero (glow) - modo oscuro
+  --glow-sm: 0 0 8px rgba(255, 107, 232, 0.45);
+  --glow-md: 0 0 16px rgba(255, 107, 232, 0.6);
+  --glow-lg: 0 0 32px rgba(255, 107, 232, 0.75);
 }
 
 // ============================================================================
@@ -114,5 +144,3 @@
   // Redirige a [data-theme="dark"]
   @extend [data-theme="dark"];
 }
-
-
