@@ -3,8 +3,9 @@
  * FASE 5: Drag & Drop
  */
 
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, signal, inject } from '@angular/core';
 import { moveItemInArray } from '@angular/cdk/drag-drop';
+import { DataPersistenceService } from '../../services/data-persistence.service';
 import { ItineraryDay, ItineraryItem } from '../models/itinerary.model';
 
 /**
@@ -63,7 +64,49 @@ export class ItineraryStore {
 
   constructor() {
     // No inicializar datos en el constructor
-    // Los datos se cargarán desde el componente con initializeDays()
+    // Los datos se cargarán desde el componente con initializeDays() o loadItinerary()
+    this.persistence = inject(DataPersistenceService);
+  }
+
+  private persistence = inject(DataPersistenceService);
+
+  /**
+   * ID del viaje cuyo itinerario se está gestionando
+   */
+  private readonly _currentTripId = signal<string | null>(null);
+  currentTripId = this._currentTripId.asReadonly();
+
+  /**
+   * Establece el ID del viaje y carga su itinerario desde localStorage si existe
+   */
+  setTripId(tripId: string): void {
+    this._currentTripId.set(tripId);
+    this.loadItinerary(tripId);
+  }
+
+  /**
+   * Carga el itinerario de un viaje desde localStorage
+   */
+  loadItinerary(tripId: string): void {
+    const saved = this.persistence.getItinerary(tripId);
+    if (saved && saved.length > 0) {
+      // Convertir strings de fecha a objetos Date
+      const days: ItineraryDay[] = saved.map(day => ({
+        ...day,
+        date: new Date(day.date)
+      }));
+      this._days.set(days);
+    }
+  }
+
+  /**
+   * Guarda el itinerario del viaje actual en localStorage
+   */
+  private persist(): void {
+    const tripId = this._currentTripId();
+    if (tripId) {
+      this.persistence.saveItinerary(tripId, this._days());
+    }
   }
 
   /**
@@ -107,6 +150,7 @@ export class ItineraryStore {
     }
 
     this._days.set(days);
+    this.persist();
   }
 
   /**
@@ -114,6 +158,7 @@ export class ItineraryStore {
    */
   setDays(days: ItineraryDay[]): void {
     this._days.set(days);
+    this.persist();
   }
 
   /**
@@ -153,6 +198,7 @@ export class ItineraryStore {
         });
 
         this._days.set(updatedDays);
+        this.persist();
       }
     }
   }
@@ -178,6 +224,7 @@ export class ItineraryStore {
         updatedDays[dayIndex].isCompleted = allCompleted;
 
         this._days.set(updatedDays);
+        this.persist();
       }
     }
   }
@@ -202,6 +249,7 @@ export class ItineraryStore {
       }
 
       this._days.set(updatedDays);
+      this.persist();
     }
   }
 
@@ -222,6 +270,7 @@ export class ItineraryStore {
 
       items.push(item);
       this._days.set(updatedDays);
+      this.persist();
     }
   }
 
@@ -247,6 +296,7 @@ export class ItineraryStore {
         });
 
         this._days.set(updatedDays);
+        this.persist();
       }
     }
   }

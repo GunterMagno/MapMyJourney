@@ -73,11 +73,16 @@ export class ItineraryPageComponent implements OnInit {
     const tripId = this.route.parent?.snapshot.paramMap.get('id');
     
     if (tripId) {
+      // Establecer el ID del viaje en el store (carga desde localStorage si existe)
+      this.itineraryStore.setTripId(tripId);
+
       // Cargar datos del viaje desde el servicio
       this.tripService.getTripById(parseInt(tripId)).subscribe({
         next: (trip) => {
-          // Inicializar días basado en las fechas del viaje
-          this.itineraryStore.initializeDays(trip.startDate, trip.endDate);
+          // Si no hay itinerario guardado, inicializar días basado en las fechas del viaje
+          if (this.days().length === 0) {
+            this.itineraryStore.initializeDays(trip.startDate, trip.endDate);
+          }
           
           // Asegurar que el primer día está seleccionado
           if (this.days().length > 0 && this.selectedDayIndex() < 0) {
@@ -86,11 +91,15 @@ export class ItineraryPageComponent implements OnInit {
         },
         error: (err) => {
           console.error('Error cargando datos del viaje:', err);
-          // Fallback: inicializar con fechas por defecto
-          const today = new Date();
-          const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
-          this.itineraryStore.initializeDays(today, nextWeek);
-          this.selectDay(0);
+          // Si no hay itinerario guardado y falla la API, usar fechas por defecto
+          if (this.days().length === 0) {
+            const today = new Date();
+            const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
+            this.itineraryStore.initializeDays(today, nextWeek);
+          }
+          if (this.days().length > 0 && this.selectedDayIndex() < 0) {
+            this.selectDay(0);
+          }
         }
       });
     } else {
