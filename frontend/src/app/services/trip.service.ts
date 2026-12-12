@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { ApiService } from '../core/services/api.service';
+import { LocalApiService } from '../core/services/local-api.service';
+import { DataPersistenceService } from './data-persistence.service';
 
 export interface TripFormData {
   title: string;
@@ -12,35 +13,47 @@ export interface TripFormData {
   budget?: number;
 }
 
-export interface Trip extends TripFormData {
+export interface Trip {
   id: number;
-  tripCode: string;
-  createdAt: string;
-  updatedAt: string;
+  title: string;
+  destination: string;
+  startDate: string;
+  endDate: string;
+  budget?: number;
+  description?: string;
+  tripCode?: string;
+  imageUrl?: string;
+  participantIds?: string[];
+  ownerId?: string;
+  status?: 'PLANNING' | 'ONGOING' | 'COMPLETED' | 'CANCELLED';
+  totalExpenses?: number;
+  createdAt?: string;
+  updatedAt?: string;
+  currentUserRole?: string;
+  members?: any[];
 }
 
 /**
- * TripService - Servicio para gestionar viajes
+ * TripService - Gestión de viajes con persistencia local (localStorage)
  *
- * Maneja la comunicación con el backend para:
- * - Crear viajes
- * - Obtener viajes del usuario
- * - Actualizar viajes
- * - Eliminar viajes
+ * Ahora usa LocalApiService internamente, por lo que todos los datos
+ * se guardan en localStorage y persisten entre sesiones sin necesidad
+ * de un backend remoto.
  */
 @Injectable({
   providedIn: 'root'
 })
 export class TripService {
-  private api = inject(ApiService);
+  private api = inject(LocalApiService);
+  private persistence = inject(DataPersistenceService);
 
   /**
    * Crear un nuevo viaje
    * POST /api/trips
    */
   createTrip(tripData: TripFormData): Observable<Trip> {
-    console.log('TripService.createTrip called with:', tripData);
-    return this.api.post<Trip>('trips', tripData);
+    console.log('TripService.createTrip (local) called with:', tripData);
+    return this.api.createTrip(tripData);
   }
 
   /**
@@ -48,7 +61,11 @@ export class TripService {
    * GET /api/trips/my-trips
    */
   getUserTrips(): Observable<Trip[]> {
-    return this.api.get<Trip[]>('trips/my-trips');
+    const trips = this.persistence.getTrips();
+    return new Observable(observer => {
+      observer.next(trips);
+      observer.complete();
+    });
   }
 
   /**
@@ -56,7 +73,21 @@ export class TripService {
    * GET /api/trips/:id
    */
   getTripById(id: number): Observable<Trip> {
-    return this.api.get<Trip>(`trips/${id}`);
+    return this.api.getTripById(id);
+  }
+
+  /**
+   * Cargar viajes paginados (usado por TripStore)
+   * GET /api/trips/my-trips?page=&pageSize=
+   */
+  getMyTrips(page: number = 1, pageSize: number = 10): Observable<{
+    items: Trip[];
+    total: number;
+    page: number;
+    pageSize: number;
+    hasMore: boolean;
+  }> {
+    return this.api.getMyTrips(page, pageSize);
   }
 
   /**
@@ -64,7 +95,7 @@ export class TripService {
    * PUT /api/trips/:id
    */
   updateTrip(id: number, tripData: Partial<TripFormData>): Observable<Trip> {
-    return this.api.put<Trip>(`trips/${id}`, tripData);
+    return this.api.updateTrip(id, tripData);
   }
 
   /**
@@ -72,14 +103,11 @@ export class TripService {
    * DELETE /api/trips/:id
    */
   deleteTrip(id: number): Observable<void> {
-    return this.api.delete<void>(`trips/${id}`);
+    return this.api.deleteTrip(id);
   }
 
   /**
-   * Guarda un borrador de viaje en sessionStorage
-   * Usado para el flujo invitado -> usuario registrado
-   * 
-   * @param tripData Datos del viaje a guardar
+   * Guarda un borrador de viaje en sessionStorage (flujo invitado)
    */
   saveGuestTrip(tripData: TripFormData): void {
     if (typeof sessionStorage !== 'undefined') {
@@ -90,12 +118,9 @@ export class TripService {
 
   /**
    * Obtiene el borrador de viaje guardado en sessionStorage
-   * 
-   * @returns Los datos del viaje o null si no existe
    */
   getGuestTrip(): TripFormData | null {
     if (typeof sessionStorage === 'undefined') return null;
-    
     const saved = sessionStorage.getItem('guest_trip_draft');
     return saved ? JSON.parse(saved) : null;
   }

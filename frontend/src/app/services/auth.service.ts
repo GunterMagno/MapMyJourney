@@ -1,18 +1,17 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
-import { ApiService } from '../core/services/api.service';
-import { ToastService } from '../core/services/toast.service';
+import { LocalApiService } from '../core/services/local-api.service';
+import { DataPersistenceService } from './data-persistence.service';
 import { User, AuthResponse } from '../core/models';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private api = inject(ApiService);
-  private toastService = inject(ToastService);
+  private api = inject(LocalApiService);
+  private persistence = inject(DataPersistenceService);
   private readonly TOKEN_KEY = 'auth_token';
   private readonly USER_KEY = 'current_user';
 
@@ -36,18 +35,18 @@ export class AuthService {
   }
 
   /**
-   * Login con HTTP real al backend
+   * Login con persistencia local (LocalApiService)
    * POST /api/users/login
    */
   login(email: string, password: string): Observable<AuthResponse> {
     console.log('AuthService.login called with:', email);
-    return this.api.post<AuthResponse>('users/login', {
-      email,
-      password
-    }).pipe(
+    return this.api.login(email, password).pipe(
       tap(response => {
         console.log('Login response:', response);
-        this.setAuthData(response);
+        this.persistence.setToken(response.token);
+        this.persistence.setCurrentUser(response.user);
+        this.currentUserSubject.next(response.user);
+        this.isAuthenticatedSubject.next(true);
       }),
       catchError(error => {
         console.error('Login error:', error);
@@ -57,17 +56,16 @@ export class AuthService {
   }
 
   /**
-   * Signup con HTTP real al backend
+   * Signup con persistencia local (LocalApiService)
    * POST /api/users/register
    */
   signup(name: string, email: string, password: string): Observable<AuthResponse> {
-    return this.api.post<AuthResponse>('users/register', {
-      name,
-      email,
-      password
-    }).pipe(
+    return this.api.register(name, email, password).pipe(
       tap(response => {
-        this.setAuthData(response);
+        this.persistence.setToken(response.token);
+        this.persistence.setCurrentUser(response.user);
+        this.currentUserSubject.next(response.user);
+        this.isAuthenticatedSubject.next(true);
       }),
       catchError(error => {
         console.error('Signup error:', error);
@@ -80,30 +78,16 @@ export class AuthService {
    * Logout - limpia tokens y datos de usuario
    */
   logout(): void {
-    localStorage.removeItem(this.TOKEN_KEY);
-    localStorage.removeItem(this.USER_KEY);
+    this.api.logout();
     this.currentUserSubject.next(null);
     this.isAuthenticatedSubject.next(false);
-    this.toastService.info('Sesión cerrada correctamente', 3000);
   }
 
   /**
-   * Guarda datos de autenticación después de login exitoso
-   */
-  private setAuthData(response: AuthResponse): void {
-    localStorage.setItem(this.TOKEN_KEY, response.token);
-    localStorage.setItem(this.USER_KEY, JSON.stringify(response.user));
-    this.currentUserSubject.next(response.user);
-    this.isAuthenticatedSubject.next(true);
-  }
-
-  /**
-   * Obtiene el JWT token del localStorage
+   * Obtiene el JWT token del localStorage (vía persistence)
    */
   getToken(): string | null {
-    return typeof window !== 'undefined'
-      ? localStorage.getItem(this.TOKEN_KEY)
-      : null;
+    return this.persistence.getToken();
   }
 
   /**
@@ -118,9 +102,7 @@ export class AuthService {
    * Obtiene el usuario actual desde localStorage
    */
   private getUserFromStorage(): User | null {
-    if (typeof window === 'undefined') return null;
-    const userJson = localStorage.getItem(this.USER_KEY);
-    return userJson ? JSON.parse(userJson) : null;
+    return this.persistence.getCurrentUser();
   }
 
   /**
@@ -146,24 +128,19 @@ export class AuthService {
 
   /**
    * Verifica que el token sea válido llamando al endpoint GET /api/users/me
-   * Si la petición falla (401/404/403), realiza logout inmediato
-   * 
-   * @returns Observable<User> si el token es válido
    */
   verifyToken(): Observable<User> {
-    // Si no hay token, no hay nada que verificar
     if (!this.hasValidToken()) {
       return throwError(() => new Error('No valid token found'));
     }
 
-    return this.api.get<User>('users/me').pipe(
+    return this.api.getMe().pipe(
       tap(user => {
-        // Token válido, actualizar datos del usuario
         this.currentUserSubject.next(user);
+        this.persistence.setCurrentUser(user);
         this.isAuthenticatedSubject.next(true);
       }),
       catchError(error => {
-        // Token inválido o sesión expirada
         console.warn('Token verification failed:', error.status);
         this.logout();
         return throwError(() => error);

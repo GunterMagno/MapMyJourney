@@ -15,7 +15,6 @@ import { ToastService } from '../../../core/services/toast.service';
 import { DateFormatService } from '../../../core/services/date-format.service';
 import { CommunicationService } from '../../../services/communication.service';
 import { TripFormData } from '../../../services/trip.service';
-import { TripService } from '../../../core/services/trip.service';
 import { TripStore } from '../../../core/store';
 import { Trip } from '../../../core/models';
 
