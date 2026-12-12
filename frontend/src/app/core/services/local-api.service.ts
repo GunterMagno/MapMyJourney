@@ -9,9 +9,9 @@ import {
   Expense,
   CreateExpenseDto,
   ApiPaginatedResponse
-} from '../../models';
+} from '../models';
 import { DataPersistenceService } from '../../services/data-persistence.service';
-import { ItineraryDay } from '../../models/itinerary.model';
+import { ItineraryDay } from '../models/itinerary.model';
 
 /**
  * LocalApiService - Implementación de API que funciona 100% en localStorage

@@ -330,10 +330,16 @@ export class TripStore {
 
     const tripIdNum = parseInt(tripId, 10);
     this.tripService.getTripById(tripIdNum).subscribe({
-      next: (tripDetail) => {
+      next: (trip) => {
+        const detail: TripDetail = {
+          ...trip,
+          participantIds: trip.participantIds || [],
+          participants: [],
+          expenses: []
+        };
         this._state.update(s => ({
           ...s,
-          tripDetail,
+          tripDetail: detail,
           tripDetailLoading: false
         }));
       },

@@ -6,7 +6,7 @@
  */
 
 import { Injectable, inject } from '@angular/core';
-import { Observable, of } from 'rxjs';
+import { Observable, of, map } from 'rxjs';
 import { LocalApiService } from './local-api.service';
 import { DataPersistenceService } from '../../services/data-persistence.service';
 import {
