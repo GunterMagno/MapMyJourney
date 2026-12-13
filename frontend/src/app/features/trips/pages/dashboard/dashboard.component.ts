@@ -8,7 +8,7 @@ import { LoadingSpinnerComponent } from '../../../../components/shared/loading-s
 import { TripService } from '../../../../services/trip.service';
 import { ExpenseService } from '../../../../core/services/expense.service';
 import { DateFormatService } from '../../../../core/services/date-format.service';
-import { ItineraryStateService } from '../../services/itinerary-state.service';
+import { ItineraryStore } from '../../../../core/store/itinerary.store';
 
 import { DashboardData, ItineraryDay } from '../../models/dashboard.model';
 import { DashboardItineraryWidgetComponent } from './widgets/dashboard-itinerary-widget/dashboard-itinerary-widget';
@@ -42,14 +42,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private tripService = inject(TripService);
   private expenseService = inject(ExpenseService);
   private dateFormatService = inject(DateFormatService);
-  private itineraryStateService = inject(ItineraryStateService);
+  private itineraryStore = inject(ItineraryStore);
   private cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
-    // Obtener tripId de la ruta actual o del parent
     const id = this.route.snapshot.paramMap.get('id') || this.route.parent?.snapshot.paramMap.get('id');
     this.tripId = Number(id);
-    
+
     if (this.tripId) {
       this.loadDashboardData();
     } else {
@@ -63,14 +62,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  /**
-   * Carga todos los datos del dashboard
-   */
   private loadDashboardData(): void {
     this.isLoading = true;
     this.error = undefined;
 
-    // Cargar datos en paralelo desde el backend
     forkJoin({
       trip: this.tripService.getTripById(this.tripId),
       expenses: this.expenseService.getExpensesByTrip(this.tripId.toString())
@@ -78,27 +73,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data: any) => {
-          // Inicializar el itinerario en el servicio de estado
-          this.itineraryStateService.initializeItinerary(
-            this.tripId,
-            data.trip.startDate,
-            data.trip.endDate
-          );
-          
-          // Combinar datos del backend
+          this.itineraryStore.setTripId(this.tripId.toString());
           this.dashboardData = this.buildDashboardData(data.trip, data.expenses);
           this.isLoading = false;
-          this.cdr.markForCheck();
-          
-          // Suscribirse a cambios en el itinerario
-          this.itineraryStateService.getItineraryState(this.tripId)
-            .pipe(takeUntil(this.destroy$))
-            .subscribe(itineraryDays => {
-              if (this.dashboardData) {
-                this.dashboardData.itinerary = this.convertToItineraryDays(itineraryDays);
-                this.cdr.markForCheck();
-              }
-            });
+          this.cdr.markForChange();
         },
         error: (err: any) => {
           console.error('Error loading dashboard data:', err);
@@ -108,19 +86,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
       });
   }
 
-  /**
-   * Construye los datos del dashboard a partir de los datos del backend
-   */
   private buildDashboardData(trip: any, expensesResponse: any): DashboardData {
-    // Procesar gastos del backend (ApiPaginatedResponse tiene .items)
-    const expenses = Array.isArray(expensesResponse) 
-      ? expensesResponse 
+    const expenses = Array.isArray(expensesResponse)
+      ? expensesResponse
       : expensesResponse?.items || [];
 
     let totalExpenses = 0;
     const expenseItems = expenses.slice(0, 3).map((expense: any) => {
       totalExpenses += expense.amount || 0;
-      // Obtener el nombre del que pagó desde ExpenseWithDetails.payer
       const paidByName = expense.payer?.name || 'Usuario desconocido';
       return {
         description: expense.description || 'Gasto sin descripción',
@@ -130,13 +103,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
       };
     });
 
-    // Generar días del itinerario desde el servicio de estado
-    const itineraryStates = this.itineraryStateService.getCurrentItinerary(this.tripId);
-    const itineraryDays = this.convertToItineraryDays(itineraryStates);
-
     return {
-      itinerary: itineraryDays,
-      documents: [], // Sin documentos por ahora
+      itinerary: [],
+      documents: [],
       expenses: {
         total: totalExpenses,
         budget: trip.budget || 0,
@@ -144,25 +113,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
         remaining: (trip.budget || 0) - totalExpenses,
         items: expenseItems
       },
-      polls: [] // Sin votaciones por ahora
+      polls: []
     };
   }
 
-  /**
-   * Convierte los estados del itinerario a formato ItineraryDay para el dashboard
-   */
-  private convertToItineraryDays(states: any[]): ItineraryDay[] {
-    return states.map(state => ({
-      date: state.date,
-      activities: state.activities || [],
-      isCompleted: state.isCompleted,
-      dayNumber: state.dayIndex + 1
-    }));
-  }
-
-  /**
-   * Formatea una fecha al formato deseado
-   */
   private formatDate(dateString: string): string {
     if (!dateString) return 'Fecha desconocida';
     try {
@@ -172,14 +126,10 @@ export class DashboardComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Calcula el porcentaje de progreso del presupuesto
-   */
   getBudgetProgressPercentage(): number {
     if (!this.dashboardData) return 0;
     const budget = this.dashboardData.expenses.budget || 0;
     if (budget === 0) return 0;
     return Math.min((this.dashboardData.expenses.total / budget) * 100, 100);
   }
-
 }

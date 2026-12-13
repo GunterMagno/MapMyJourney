@@ -1,11 +1,9 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { DataPersistenceService } from '../../../../services/data-persistence.service';
 import { ToastService } from '../../../../core/services/toast.service';
-import { HeaderComponent } from '../../../../components/layout/header/header';
-import { FooterComponent } from '../../../../components/layout/footer/footer';
 
 interface PollOption {
   id: string;
@@ -22,16 +20,15 @@ interface Poll {
   createdBy: string;
   createdAt: string;
   isClosed: boolean;
+  multipleSelection: boolean;
 }
 
 @Component({
   selector: 'app-polls',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderComponent, FooterComponent],
+  imports: [CommonModule, FormsModule],
   template: `
     <div class="polls-page">
-      <app-header></app-header>
-
       <main class="polls-main">
         <section class="polls-section">
           <h1 class="polls-title">🗳️ Votaciones</h1>
@@ -85,6 +82,20 @@ interface Poll {
                 </div>
               </div>
 
+              <div class="polls-form-group">
+                <label class="polls-form-label">Tipo de votación</label>
+                <div class="polls-form-group">
+                  <label class="polls-radio-label">
+                    <input type="radio" [(ngModel)]="newPollMultiple" name="multiSelection" [value]="true">
+                    Múltiple selección (varias opciones a la vez)
+                  </label>
+                  <label class="polls-radio-label">
+                    <input type="radio" [(ngModel)]="newPollMultiple" name="multiSelection" [value]="false">
+                    Selección única (una opción)
+                  </label>
+                </div>
+              </div>
+
               <button
                 type="submit"
                 class="polls-btn-create"
@@ -98,12 +109,15 @@ interface Poll {
           <!-- Votaciones existentes -->
           <h2 class="polls-section-title">Votaciones Activas</h2>
 
-          <div *ngIf="polls.length > 0" class="polls-list">
+          <div class="polls-list" *ngIf="polls.length > 0; else noPolls">
             @for (poll of polls; track poll.id) {
               <div class="polls-poll-card" [class.polls-poll-card--closed]="poll.isClosed">
                 <div class="polls-poll-header">
                   <h3 class="polls-poll-question">{{ poll.question }}</h3>
-                  <span class="polls-poll-status" [class.polls-poll-status--closed]="poll.isClosed">
+                  <span
+                    class="polls-poll-status"
+                    [class.polls-poll-status--closed]="poll.isClosed"
+                  >
                     {{ poll.isClosed ? 'Cerrada' : 'Activa' }}
                   </span>
                 </div>
@@ -123,7 +137,7 @@ interface Poll {
                 </div>
 
                 <div class="polls-poll-actions">
-                  @if (!poll.isClosed && !userHasVoted(poll.id)) {
+                  @if (!poll.isClosed && userHasVoted(poll.id)) {
                     <button class="polls-btn-vote" (click)="vote(poll.id, poll.options[0]?.id || '')">
                       Votar
                     </button>
@@ -137,15 +151,11 @@ interface Poll {
             }
           </div>
 
-          <ng-template #noPolls>
-            <div class="no-polls">
-              <p>No hay votaciones aún. Crea la primera.</p>
-            </div>
-          </ng-template>
+          <div class="no-polls" *ngIf="polls.length === 0">
+            <p>No hay votaciones aún. Crea la primera.</p>
+          </div>
         </section>
       </main>
-
-      <app-footer></app-footer>
     </div>
   `,
   styles: [`
@@ -477,6 +487,7 @@ export class PollsComponent implements OnInit {
     { id: 0, text: '' },
     { id: 1, text: '' }
   ];
+  newPollMultiple = false;
 
   ngOnInit(): void {
     const tripId = this.route.parent?.snapshot.paramMap.get('id');
@@ -521,7 +532,8 @@ export class PollsComponent implements OnInit {
       })),
       createdBy: user?.id || 'unknown',
       createdAt: new Date().toISOString(),
-      isClosed: false
+      isClosed: false,
+      multipleSelection: this.newPollMultiple
     };
 
     const allPolls = this.persistence.getPolls() || [];
@@ -534,6 +546,7 @@ export class PollsComponent implements OnInit {
       { id: 0, text: '' },
       { id: 1, text: '' }
     ];
+    this.newPollMultiple = false;
     this.loadPolls(tripId);
   }
 

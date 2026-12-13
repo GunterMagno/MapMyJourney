@@ -2,17 +2,15 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { DataPersistenceService } from '../../../../services/data-persistence.service';
+import { DataPersistenceService } from '../../../services/data-persistence.service';
 import { ToastService } from '../../../../core/services/toast.service';
-import { HeaderComponent } from '../../../../components/layout/header/header';
-import { FooterComponent } from '../../../../components/layout/footer/footer';
 
 export interface DocumentItem {
   id: string;
   tripId: string;
   name: string;
-  content: string; // base64 o texto
-  type: string; // mime type
+  content: string;
+  type: string;
   size: number;
   createdAt: string;
 }
@@ -20,11 +18,9 @@ export interface DocumentItem {
 @Component({
   selector: 'app-documents',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderComponent, FooterComponent],
+  imports: [CommonModule, FormsModule],
   template: `
     <div class="documents-page">
-      <app-header></app-header>
-
       <main class="documents-main">
         <section class="documents-section">
           <h1 class="documents-title">📄 Documentos del Viaje</h1>
@@ -97,15 +93,11 @@ export interface DocumentItem {
             </div>
           </div>
 
-          <ng-template #noDocuments>
-            <div class="no-documents">
-              <p>No hay documentos aún. Sube tu primer archivo.</p>
-            </div>
-          </ng-template>
+          <div class="no-documents" *ngIf="documents.length === 0">
+            <p>No hay documentos aún. Sube tu primer archivo.</p>
+          </div>
         </section>
       </main>
-
-      <app-footer></app-footer>
     </div>
   `,
   styles: [`

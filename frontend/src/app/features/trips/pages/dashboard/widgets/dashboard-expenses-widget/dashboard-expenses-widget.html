@@ -6,7 +6,7 @@
 
   <div class="expenses-widget__summary">
     <div class="expenses-widget__summary-item">
-      <span class="expenses-widget__label">Presupuesto</span>
+      <span class="expenses-widget__label">Presupuesto Total</span>
       <span class="expenses-widget__amount expenses-widget__amount--budget">{{ expenses.budget | number:'1.2-2' }} €</span>
     </div>
     <div class="expenses-widget__summary-item">
@@ -25,20 +25,13 @@
 
   <div class="expenses-widget__progress-container">
     <div class="expenses-widget__progress-bar">
-      <div 
-        class="expenses-widget__progress-fill" 
-        [style.width.%]="getProgressPercentage()"
-        [class.expenses-widget__progress-fill--over]="expenses.total > expenses.budget"
-      ></div>
+      <div class="expenses-widget__progress-fill" [style.width.%]="getProgressPercentage()" [class.expenses-widget__progress-fill--over]="expenses.total > expenses.budget"></div>
     </div>
     <span class="expenses-widget__progress-label">{{ getProgressPercentage() }}%</span>
   </div>
 
   <ul class="expenses-widget__list" *ngIf="expenses.items.length > 0">
-    <li
-      *ngFor="let expense of expenses.items"
-      class="expenses-widget__item"
-    >
+    <li *ngFor="let expense of expenses.items" class="expenses-widget__item">
       <div class="expenses-widget__item-header">
         <strong>{{ expense.description }}</strong>
       </div>

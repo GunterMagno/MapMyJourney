@@ -4,114 +4,100 @@ import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TripService } from '../../../../services/trip.service';
 import { ToastService } from '../../../../core/services/toast.service';
-import { HeaderComponent } from '../../../../components/layout/header/header';
-import { FooterComponent } from '../../../../components/layout/footer/footer';
 
 @Component({
   selector: 'app-share',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderComponent, FooterComponent],
+  imports: [CommonModule, FormsModule],
   template: `
     <div class="share-page">
-      <app-header></app-header>
-
       <main class="share-main">
         <section class="share-section">
           <h1 class="share-title">🔗 Compartir Viaje</h1>
 
-          @if (trip) {
-            <div class="share-card">
-              <div class="share-trip-info">
-                <h2 class="share-trip-title">{{ trip.title }}</h2>
-                <p class="share-trip-destination">{{ trip.destination }}</p>
-                <p class="share-trip-dates">
-                  {{ trip.startDate | date:'dd/MM/yyyy' }} - {{ trip.endDate | date:'dd/MM/yyyy' }}
-                </p>
-              </div>
-
-              <div class="share-code-group">
-                <label class="share-code-label">Código para compartir:</label>
-                <div class="share-code-input-wrapper">
-                  <input
-                    type="text"
-                    class="share-code-input"
-                    [value]="shareCode"
-                    readonly
-                  />
-                  <button
-                    class="share-btn-copy"
-                    (click)="copyCode()"
-                    [title]="copied ? '¡Copiado!' : 'Copiar código'"
-                  >
-                    {{ copied ? '✓ Copiado' : '📋 Copiar' }}
-                  </button>
-                </div>
-                <p class="share-code-hint">
-                  Envía este código a tus amigos para que se unan al viaje
-                </p>
-
-                <div class="share-links">
-                  <p class="share-link-label">O copia este enlace:</p>
-                  <input
-                    type="text"
-                    class="share-link-input"
-                    [value]="shareUrl"
-                    readonly
-                  />
-                  <button
-                    class="share-btn-copy"
-                    (click)="copyUrl()"
-                    [title]="copiedUrl ? '¡Enlace copiado!' : 'Copiar enlace'"
-                  >
-                    {{ copiedUrl ? '✓ Copiado' : '📋 Copiar' }}
-                  </button>
-                </div>
-              </div>
-
-              <div class="share-actions">
-                <button class="share-btn share-btn--primary" (click)="goToTrip()">
-                  Ir al Viaje
-                </button>
-                <button class="share-btn share-btn--secondary" (click)="goToTrips()">
-                  Mis Viajes
-                </button>
-              </div>
+          <div class="share-card">
+            <div class="share-trip-info">
+              <h2 class="share-trip-title">{{ trip.title }}</h2>
+              <p class="share-trip-destination">{{ trip.destination }}</p>
+              <p class="share-trip-dates">
+                {{ trip.startDate | date:'dd/MM/yyyy' }} - {{ trip.endDate | date:'dd/MM/yyyy' }}
+              </p>
             </div>
-          } @else {
-            <div class="share-empty">
-              <p>No se encontró el viaje.</p>
-              <button class="share-btn share-btn--primary" (click)="goToTrips()">
-                Ver Mis Viajes
-              </button>
-            </div>
-          }
 
-          <section class="join-section">
-            <h2 class="share-title">➕ Unirse a un Viaje</h2>
-            <div class="join-card">
-              <form class="join-form" (ngSubmit)="joinTrip()">
+            <div class="share-code-group">
+              <label class="share-code-label">Código para compartir:</label>
+              <div class="share-code-input-wrapper">
                 <input
                   type="text"
                   class="share-code-input"
-                  placeholder="Ingresa el código del viaje (ej: MMJ-ABC123)"
-                  [(ngModel)]="joinCode"
-                  name="joinCode"
-                  maxlength="12"
+                  [value]="shareCode"
+                  readonly
                 />
                 <button
-                  type="submit"
-                  class="share-btn share-btn--primary"
-                  [disabled]="!joinCode"
+                  class="share-btn-copy"
+                  (click)="copyCode()"
+                  [title]="copied ? '¡Copiado!' : 'Copiar código'"
                 >
-                  Unirse al Viaje
+                  {{ copied ? '✓ Copiado' : '📋 Copiar' }}
                 </button>
-              </form>
-            </div>
-          </section>
-        </section>
-      </main>
+              </div>
+              <p class="share-code-hint">
+                Envía este código a tus amigos para que se unan al viaje
+              </p>
 
-      <app-footer></app-footer>
+              <div class="share-links">
+                <p class="share-link-label">O copia este enlace:</p>
+                <input
+                  type="text"
+                  class="share-link-input"
+                  [value]="shareUrl"
+                  readonly
+                />
+                <button
+                  class="share-btn-copy"
+                  (click)="copyUrl()"
+                  [title]="copiedUrl ? '¡Enlace copiado!' : 'Copiar enlace'"
+                >
+                  {{ copiedUrl ? '✓ Copiado' : '📋 Copiar' }}
+                </button>
+              </div>
+            </div>
+
+            <div class="share-actions">
+              <button class="share-btn share-btn--primary" (click)="goToTrip()">
+                Ir al Viaje
+              </button>
+              <button class="share-btn share-btn--secondary" (click)="goToTrips()">
+                Mis Viajes
+              </button>
+            </div>
+          </div>
+        }
+
+        <section class="join-section">
+          <h2 class="share-title">➕ Unirse a un Viaje</h2>
+          <div class="join-card">
+            <form class="join-form" (ngSubmit)="joinTrip()">
+              <input
+                type="text"
+                class="share-code-input"
+                placeholder="Ingresa el código del viaje (ej: MMJ-ABC123)"
+                [(ngModel)]="joinCode"
+                name="joinCode"
+                maxlength="12"
+              />
+              <button
+                type="submit"
+                class="share-btn share-btn--primary"
+                [disabled]="!joinCode"
+              >
+                Unirse al Viaje
+              </button>
+            </form>
+          </div>
+        </section>
+      </section>
+      </main>
     </div>
   `,
   styles: [`
@@ -315,9 +301,43 @@ import { FooterComponent } from '../../../../components/layout/footer/footer';
       flex: 1;
     }
 
-    .share-empty button,
     .share-btn {
-      margin-top: var(--spacing-4);
+      min-height: 44px;
+      padding: var(--spacing-3) var(--spacing-6);
+      border: none;
+      border-radius: var(--border-radius-small);
+      font-size: var(--font-size-medium);
+      font-weight: var(--font-weight-semibold);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .share-btn--primary {
+      background: var(--principal-color);
+      color: var(--text-inverse);
+      flex: 1;
+    }
+
+    .share-btn--primary:hover {
+      background: var(--principal-color-hover);
+      transform: translateY(-2px);
+    }
+
+    .share-btn--secondary {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      flex: 1;
+    }
+
+    .share-btn--secondary:hover {
+      background: var(--hover-bg);
+    }
+
+    .share-empty {
+      text-align: center;
+      padding: var(--spacing-12);
+      color: var(--text-secondary);
     }
 
     @media (max-width: 640px) {
