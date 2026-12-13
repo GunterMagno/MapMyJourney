@@ -7,7 +7,6 @@ import { ButtonComponent } from '../../shared/button/button';
 import { CardComponent } from '../../shared/card/card';
 import { HeaderComponent } from '../../layout/header/header';
 import { FooterComponent } from '../../layout/footer/footer';
-import { TripsFiltersComponent } from '../../shared/trips-filters/trips-filters.component';
 import { CreateTripModalComponent } from '../home/create-trip-modal/create-trip-modal';
 import { AuthService } from '../../../services/auth.service';
 import { LoadingService } from '../../../services/loading.service';
@@ -37,7 +36,7 @@ import { Trip } from '../../../core/models';
 @Component({
   selector: 'app-trips-page',
   standalone: true,
-  imports: [CommonModule, ButtonComponent, CardComponent, HeaderComponent, FooterComponent, TripsFiltersComponent, CreateTripModalComponent],
+  imports: [CommonModule, ButtonComponent, CardComponent, HeaderComponent, FooterComponent, CreateTripModalComponent],
   templateUrl: './trips-page.html',
   styleUrl: './trips-page.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

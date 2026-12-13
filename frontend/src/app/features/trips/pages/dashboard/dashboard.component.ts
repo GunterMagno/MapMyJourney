@@ -1,7 +1,6 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterModule } from '@angular/router';
-import { inject } from '@angular/core';
 import { Subject, forkJoin } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -44,6 +43,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private expenseService = inject(ExpenseService);
   private dateFormatService = inject(DateFormatService);
   private itineraryStateService = inject(ItineraryStateService);
+  private cdr = inject(ChangeDetectorRef);
 
   ngOnInit(): void {
     // Obtener tripId de la ruta actual o del parent
@@ -88,6 +88,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           // Combinar datos del backend
           this.dashboardData = this.buildDashboardData(data.trip, data.expenses);
           this.isLoading = false;
+          this.cdr.markForCheck();
           
           // Suscribirse a cambios en el itinerario
           this.itineraryStateService.getItineraryState(this.tripId)
@@ -95,6 +96,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
             .subscribe(itineraryDays => {
               if (this.dashboardData) {
                 this.dashboardData.itinerary = this.convertToItineraryDays(itineraryDays);
+                this.cdr.markForCheck();
               }
             });
         },
