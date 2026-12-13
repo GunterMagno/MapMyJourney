@@ -36,7 +36,7 @@ interface Poll {
         <section class="polls-section">
           <h1 class="polls-title">🗳️ Votaciones</h1>
 
-          <!-- Crear votación (sí líder) -->
+          <!-- Crear votación -->
           <div class="polls-create-card">
             <h2 class="polls-card-title">Crear Nueva Votación</h2>
             <form class="polls-create-form" (ngSubmit)="createPoll()">
@@ -98,14 +98,12 @@ interface Poll {
           <!-- Votaciones existentes -->
           <h2 class="polls-section-title">Votaciones Activas</h2>
 
-          <div class="polls-list" *ngIf="polls.length > 0; else noPolls">
+          <div *ngIf="polls.length > 0" class="polls-list">
             @for (poll of polls; track poll.id) {
+              <div class="polls-poll-card" [class.polls-poll-card--closed]="poll.isClosed">
                 <div class="polls-poll-header">
                   <h3 class="polls-poll-question">{{ poll.question }}</h3>
-                  <span
-                    class="polls-poll-status"
-                    [class.polls-poll-status--closed]="poll.isClosed"
-                  >
+                  <span class="polls-poll-status" [class.polls-poll-status--closed]="poll.isClosed">
                     {{ poll.isClosed ? 'Cerrada' : 'Activa' }}
                   </span>
                 </div>
@@ -139,7 +137,7 @@ interface Poll {
             }
           </div>
 
-          <div class="no-polls" #noPolls *ngIf="polls.length === 0">
+          <div class="no-polls" *ngIf="polls.length === 0">
             <p>No hay votaciones aún. Crea la primera.</p>
           </div>
         </section>
