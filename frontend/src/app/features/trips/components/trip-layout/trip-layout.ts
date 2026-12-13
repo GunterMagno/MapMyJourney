@@ -80,7 +80,7 @@ export class TripLayoutComponent implements OnInit, OnDestroy {
       { 
         label: 'Configuración', 
         route: 'configuracion', 
-        icon: '/assets/icons/sidebar/settings.svg' 
+        icon: 'https://placehold.co/24x24/667eea/ffffff?text=⚙' 
       }
     ];
   }
