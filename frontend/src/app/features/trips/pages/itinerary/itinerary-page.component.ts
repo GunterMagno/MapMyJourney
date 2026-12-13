@@ -112,6 +112,18 @@ export class ItineraryPageComponent implements OnInit {
   }
 
   /**
+   * Scroll horizontal de días (izquierda o derecha)
+   * @param direction -1 para anterior, 1 para siguiente
+   */
+  scrollDays(direction: number): void {
+    const container = document.querySelector('.days-selector__list');
+    if (container) {
+      const scrollAmount = 200 * direction;
+      container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+    }
+  }
+
+  /**
    * Manejador para el evento drop de CDK
    * @param event Evento del drop
    */

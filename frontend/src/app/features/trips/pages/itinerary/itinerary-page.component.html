@@ -3,8 +3,16 @@
   <header class="itinerary-header">
   </header>
 
-  <!-- Selector de Días (Grid colorido) -->
+  <!-- Selector de Días (Línea horizontal con scroll y flechas) -->
   <nav class="days-selector">
+    <button
+      class="days-scroll-btn days-scroll-btn--prev"
+      (click)="scrollDays(-1)"
+      [attr.aria-label]="'Días anteriores'"
+      type="button"
+    >
+      ‹
+    </button>
     <div class="days-selector__list">
       @for (day of days(); let i = $index; track day.dayIndex) {
         <button 
@@ -20,6 +28,14 @@
         </button>
       }
     </div>
+    <button
+      class="days-scroll-btn days-scroll-btn--next"
+      (click)="scrollDays(1)"
+      [attr.aria-label]="'Días siguientes'"
+      type="button"
+    >
+      ›
+    </button>
   </nav>
 
   <!-- Contenido Principal: Lista de Actividades -->
