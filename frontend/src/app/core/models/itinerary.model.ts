@@ -16,6 +16,8 @@ export interface ItineraryItem {
   duration: number; // En minutos
   description?: string;
   location?: string;
+  lat?: number; // Latitud
+  lng?: number; // Longitud
   isCompleted: boolean;
   category?: string; // Para actividades (ej: 'MUSEUM', 'RESTAURANT', 'TRANSPORT')
   order?: number; // Posición en la lista

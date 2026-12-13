@@ -145,6 +145,21 @@
   gap: var(--spacing-4);
 }
 
+.location-map {
+  width: 100%;
+  height: 200px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-small);
+  margin-top: var(--spacing-2);
+}
+
+.location-hint {
+  display: block;
+  font-size: var(--font-size-extra-small);
+  color: var(--text-secondary);
+  margin-top: var(--spacing-1);
+}
+
 .time-input-wrapper,
 .location-input-wrapper {
   position: relative;

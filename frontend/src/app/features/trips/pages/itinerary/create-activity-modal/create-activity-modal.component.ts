@@ -1,7 +1,8 @@
-import { Component, Input, Output, EventEmitter, signal, OnInit, OnChanges, SimpleChanges } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, OnInit, OnChanges, SimpleChanges, AfterViewInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ItineraryItem } from '../../../../../core/models/itinerary.model';
+import * as L from 'leaflet';
 
 @Component({
   selector: 'app-create-activity-modal',
@@ -20,6 +21,10 @@ export class CreateActivityModalComponent implements OnInit, OnChanges {
   activityForm!: FormGroup;
   dayIndex: number = 0;
   isEditMode = signal(false);
+  map: L.Map | null = null;
+  marker: L.Marker | null = null;
+  selectedLat: number = 48.8566; // París por defecto
+  selectedLng: number = 2.3522;
 
   constructor(private fb: FormBuilder) {}
 
@@ -42,8 +47,37 @@ export class CreateActivityModalComponent implements OnInit, OnChanges {
       duration: [45, [Validators.required, Validators.min(1), Validators.max(1440)]],
       durationUnit: ['MIN'],
       location: [''],
+      lat: [this.selectedLat],
+      lng: [this.selectedLng],
       description: [''],
       category: ['']
+    });
+  }
+
+  ngAfterViewInit(): void {
+    this.initMap();
+  }
+
+  private initMap(): void {
+    if (this.map) return;
+    this.map = L.map('location-map', {
+      center: [this.selectedLat, this.selectedLng],
+      zoom: 13
+    });
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(this.map);
+
+    this.marker = L.marker([this.selectedLat, this.selectedLng]).addTo(this.map);
+
+    this.map.on('click', (e: L.LeafletMouseEvent) => {
+      const { lat, lng } = e.latlng;
+      this.selectedLat = lat;
+      this.selectedLng = lng;
+      this.activityForm.patchValue({ lat, lng });
+      this.activityForm.get('location')?.setValue(`${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+      this.marker?.setLatLng([lat, lng]);
     });
   }
 
@@ -72,6 +106,8 @@ export class CreateActivityModalComponent implements OnInit, OnChanges {
         startTime: editingItem.time,
         duration: editingItem.duration,
         location: editingItem.location || '',
+        lat: editingItem.lat,
+        lng: editingItem.lng,
         description: editingItem.description || '',
         category: editingItem.category || ''
       });
@@ -101,6 +137,8 @@ export class CreateActivityModalComponent implements OnInit, OnChanges {
       time: formValue.startTime,
       duration: formValue.duration,
       location: formValue.location || undefined,
+      lat: formValue.lat,
+      lng: formValue.lng,
       description: formValue.description || undefined,
       category: formValue.category || undefined,
       isCompleted: this.editingItem?.isCompleted || false
