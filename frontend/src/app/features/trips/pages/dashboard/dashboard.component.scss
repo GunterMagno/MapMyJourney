@@ -38,4 +38,97 @@
   &__widget {
     min-height: 350px;
   }
+
+  &__widget--budget {
+    min-height: 220px;
+    background: var(--bg-card);
+    border: 2px solid var(--border-color);
+    border-radius: var(--border-radius-medium);
+    padding: var(--spacing-6);
+    box-shadow: var(--shadow-md);
+  }
+
+  &__widget-title {
+    margin: 0 0 var(--spacing-6) 0;
+    font-size: var(--font-size-tittle-h4);
+    color: var(--text-main);
+    font-weight: var(--font-weight-bold);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+  }
+
+  &__budget-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--spacing-4);
+  }
+
+  &__budget-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-1);
+    padding: var(--spacing-4);
+    background: var(--bg-surface);
+    border-radius: var(--border-radius-small);
+    border: 1px solid var(--border-color);
+  }
+
+  &__budget-label {
+    font-size: var(--font-size-extra-small);
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.5px;
+  }
+
+  &__budget-value {
+    font-size: var(--font-size-medium);
+    font-weight: var(--font-weight-bold);
+    color: var(--text-main);
+  }
+
+  &__budget-value--spent {
+    color: var(--principal-color);
+  }
+
+  &__budget-value--remaining {
+    color: var(--quaternary-color);
+  }
+
+  &__budget-progress {
+    grid-column: 1 / -1;
+    margin-top: var(--spacing-4);
+    padding-top: var(--spacing-4);
+    border-top: 1px solid var(--border-color);
+  }
+
+  &__progress-label {
+    display: block;
+    font-size: var(--font-size-small);
+    color: var(--text-secondary);
+    margin-bottom: var(--spacing-2);
+  }
+
+  &__progress-bar {
+    height: 10px;
+    background: var(--border-color);
+    border-radius: var(--border-radius-full);
+    overflow: hidden;
+    margin-bottom: var(--spacing-1);
+  }
+
+  &__progress-fill {
+    height: 100%;
+    background: var(--principal-color);
+    border-radius: var(--border-radius-full);
+    transition: width 0.3s ease;
+  }
+
+  &__progress-text {
+    font-size: var(--font-size-small);
+    font-weight: var(--font-weight-semibold);
+    color: var(--text-main);
+    text-align: right;
+  }
 }

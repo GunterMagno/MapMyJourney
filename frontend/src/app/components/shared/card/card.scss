@@ -188,6 +188,24 @@
 }
 
 // ============================================================================
+// ELEMENTO: BUDGET (slot="budget")
+// ============================================================================
+.card__budget {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-2);
+  margin: 0;
+  font-size: var(--font-size-small);
+  font-weight: var(--font-weight-semibold);
+  color: var(--text-main);
+  line-height: var(--line-height-normal);
+  padding: var(--spacing-2) 0;
+  border-top: var(--border-thin) solid var(--border-color);
+}
+
+// ============================================================================
 // ELEMENTO: FOOTER (slot="footer") - Right-aligned actions
 // ============================================================================
 .card__footer {

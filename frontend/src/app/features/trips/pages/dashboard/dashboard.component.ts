@@ -140,6 +140,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
       expenses: {
         total: totalExpenses,
         budget: trip.budget || 0,
+        budgetPerPerson: trip.budgetPerPerson || 0,
         remaining: (trip.budget || 0) - totalExpenses,
         items: expenseItems
       },
@@ -169,6 +170,16 @@ export class DashboardComponent implements OnInit, OnDestroy {
     } catch (e) {
       return dateString;
     }
+  }
+
+  /**
+   * Calcula el porcentaje de progreso del presupuesto
+   */
+  getBudgetProgressPercentage(): number {
+    if (!this.dashboardData) return 0;
+    const budget = this.dashboardData.expenses.budget || 0;
+    if (budget === 0) return 0;
+    return Math.min((this.dashboardData.expenses.total / budget) * 100, 100);
   }
 
 }

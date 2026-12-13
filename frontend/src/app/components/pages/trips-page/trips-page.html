@@ -54,6 +54,9 @@
             <!-- Dates slot -->
             <span slot="dates">{{ formatTripDates(trip.startDate, trip.endDate) }}</span>
 
+            <!-- Budget slot -->
+            <span slot="budget">{{ trip.budget | currency:'EUR':'symbol':'1.0-0' }} <span *ngIf="trip.budgetPerPerson">(por persona: {{ trip.budgetPerPerson | currency:'EUR':'symbol':'1.0-0' }})</span></span>
+
             <!-- Footer slot with button -->
             <div slot="footer" class="trip-card__button-wrapper">
               <app-button
@@ -61,6 +64,12 @@
                 variant="primary"
                 size="md"
                 (click)="viewTrip(trip.id); $event.stopPropagation()">
+              </app-button>
+              <app-button
+                label="Editar Presupuesto"
+                variant="ghost"
+                size="sm"
+                (click)="editTripBudget(trip.id); $event.stopPropagation()">
               </app-button>
             </div>
           </app-card>

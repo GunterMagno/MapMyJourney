@@ -286,6 +286,45 @@ export class TripsPageComponent implements OnInit, OnDestroy {
     return Math.min((spent / trip.budget) * 100, 100);
   }
 
+  /**
+   * Edita el presupuesto de un viaje (global y/o por persona)
+   */
+  editTripBudget(tripId: number): void {
+    const trip = this.tripStore.trips().find(t => t.id === tripId);
+    if (!trip) return;
+
+    const newBudget = prompt(
+      `Presupuesto global actual: ${trip.budget || 0} EUR\nIngresa el nuevo presupuesto global:`,
+      trip.budget || ''
+    );
+    if (newBudget === null) return;
+
+    const newBudgetPerPerson = prompt(
+      `Presupuesto por persona actual: ${trip.budgetPerPerson || 0} EUR\nIngresa el nuevo presupuesto por persona:`,
+      trip.budgetPerPerson || ''
+    );
+    if (newBudgetPerPerson === null) return;
+
+    const budgetVal = parseFloat(newBudget);
+    const budgetPerPersonVal = parseFloat(newBudgetPerPerson);
+
+    if (isNaN(budgetVal) || isNaN(budgetPerPersonVal)) {
+      this.toastService.error('Valores inválidos');
+      return;
+    }
+
+    this.tripService.updateTrip(tripId, { budget: budgetVal, budgetPerPerson: budgetPerPersonVal }).subscribe({
+      next: () => {
+        this.toastService.success('Presupuesto actualizado');
+        this.tripStore.reloadTrips();
+      },
+      error: (err) => {
+        this.toastService.error('Error al actualizar presupuesto');
+        console.error(err);
+      }
+    });
+  }
+
   // ============================================================================
   // BLOQUE 4.2: LECTURA DE NAVEGACIÓN AVANZADA
   // ============================================================================

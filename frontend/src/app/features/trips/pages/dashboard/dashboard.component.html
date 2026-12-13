@@ -9,6 +9,38 @@
 
   <!-- Dashboard Grid -->
   <div class="trip-dashboard__grid" *ngIf="dashboardData && !isLoading">
+    <!-- Presupuesto Destacado -->
+    <div class="trip-dashboard__row">
+      <div class="trip-dashboard__widget trip-dashboard__widget--budget">
+        <h3 class="trip-dashboard__widget-title">💰 Presupuesto del Viaje</h3>
+        <div class="trip-dashboard__budget-grid">
+          <div class="trip-dashboard__budget-item">
+            <span class="trip-dashboard__budget-label">Presupuesto Global</span>
+            <span class="trip-dashboard__budget-value">{{ dashboardData.expenses.budget | currency:'EUR':'symbol':'1.0-0' }}</span>
+          </div>
+          <div class="trip-dashboard__budget-item">
+            <span class="trip-dashboard__budget-label">Presupuesto por Persona</span>
+            <span class="trip-dashboard__budget-value">{{ dashboardData.expenses.budgetPerPerson | currency:'EUR':'symbol':'1.0-0' }}</span>
+          </div>
+          <div class="trip-dashboard__budget-item">
+            <span class="trip-dashboard__budget-label">Gastado</span>
+            <span class="trip-dashboard__budget-value trip-dashboard__budget-value--spent">{{ dashboardData.expenses.total | currency:'EUR':'symbol':'1.0-0' }}</span>
+          </div>
+          <div class="trip-dashboard__budget-item">
+            <span class="trip-dashboard__budget-label">Restante</span>
+            <span class="trip-dashboard__budget-value trip-dashboard__budget-value--remaining">{{ dashboardData.expenses.remaining | currency:'EUR':'symbol':'1.0-0' }}</span>
+          </div>
+          <div class="trip-dashboard__budget-progress">
+            <div class="trip-dashboard__progress-label">Progreso de Gasto</div>
+            <div class="trip-dashboard__progress-bar">
+              <div class="trip-dashboard__progress-fill" [style.width.%]="getBudgetProgressPercentage()"></div>
+            </div>
+            <span class="trip-dashboard__progress-text">{{ getBudgetProgressPercentage() }}%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- Fila Superior: Itinerario + Documentos -->
     <div class="trip-dashboard__row">
       <div class="trip-dashboard__widget">

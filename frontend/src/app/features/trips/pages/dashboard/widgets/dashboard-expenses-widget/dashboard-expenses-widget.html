@@ -10,6 +10,10 @@
       <span class="expenses-widget__amount expenses-widget__amount--budget">{{ expenses.budget | number:'1.2-2' }} €</span>
     </div>
     <div class="expenses-widget__summary-item">
+      <span class="expenses-widget__label">Presupuesto por Persona</span>
+      <span class="expenses-widget__amount expenses-widget__amount--budget">{{ expenses.budgetPerPerson | number:'1.2-2' }} €</span>
+    </div>
+    <div class="expenses-widget__summary-item">
       <span class="expenses-widget__label">Gastado</span>
       <span class="expenses-widget__amount expenses-widget__amount--spent">{{ expenses.total | number:'1.2-2' }} €</span>
     </div>
