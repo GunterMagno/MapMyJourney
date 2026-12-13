@@ -95,7 +95,51 @@ export class DataPersistenceService {
   }
 
   // ============================================================================
-  // COMPARTIR VIAJES
+  // PARTICIPANTES DE VIAJE
+  // ============================================================================
+
+  getTripParticipants(tripId: string): Participant[] {
+    const trip = this.getTripById(parseInt(tripId));
+    if (!trip || !trip.participantIds) return [];
+    const users = this.getUsers();
+    return trip.participantIds
+      .map(id => users.find(u => u.id === id))
+      .filter((u): u is User => u !== undefined)
+      .map(u => ({
+        id: u.id,
+        name: u.name,
+        email: u.email,
+        avatar: u.avatar,
+        role: u.id === trip.ownerId ? 'OWNER' : 'PARTICIPANT'
+      }));
+  }
+
+  addTripParticipant(tripId: string, userId: string): void {
+    const trips = this.getTrips();
+    const trip = trips.find(t => t.id === parseInt(tripId));
+    if (!trip) return;
+    if (!trip.participantIds) trip.participantIds = [];
+    if (!trip.participantIds.includes(userId)) {
+      trip.participantIds.push(userId);
+      this.saveTrips(trips);
+    }
+  }
+
+  removeTripParticipant(tripId: string, userId: string): void {
+    const trips = this.getTrips();
+    const trip = trips.find(t => t.id === parseInt(tripId));
+    if (!trip || !trip.participantIds) return;
+    trip.participantIds = trip.participantIds.filter(id => id !== userId);
+    this.saveTrips(trips);
+  }
+
+  isTripLeader(tripId: number, userId: string): boolean {
+    const trip = this.getTripById(tripId);
+    return trip?.ownerId === userId;
+  }
+
+  // ============================================================================
+  // COMPARTIR VIAJES (continuación)
   // ============================================================================
 
   getShareCode(tripId: string): string | null {

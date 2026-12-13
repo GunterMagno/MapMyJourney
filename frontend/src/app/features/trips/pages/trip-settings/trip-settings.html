@@ -129,5 +129,54 @@
         </button>
       </div>
     </form>
+
+    <!-- Sección de Invitaciones y Participantes -->
+    <section class="trip-settings__invites">
+      <h2 class="trip-settings__invites-title">
+        <svg class="trip-settings__invites-icon" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+        </svg>
+        Participantes e Invitaciones
+      </h2>
+
+      <div class="trip-settings__participants-list">
+        <h3 class="trip-settings__participants-subtitle">Participantes ({{ participants.length }})</h3>
+        <div class="trip-settings__participant-item" *ngFor="let p of participants">
+          <span class="trip-settings__participant-name">{{ p.name }}</span>
+          <span class="trip-settings__participant-role" [class.trip-settings__participant-role--leader]="p.role === 'OWNER'">
+            {{ p.role === 'OWNER' ? 'Líder' : 'Participante' }}
+          </span>
+        </div>
+        <div class="trip-settings__participant-empty" *ngIf="participants.length === 0">
+          <p>No hay participantes aún.</p>
+        </div>
+      </div>
+
+      @if (isLeader) {
+        <div class="trip-settings__invite-form">
+          <h3 class="trip-settings__invite-title">Invitar a alguien</h3>
+          <form [formGroup]="inviteForm" (ngSubmit)="inviteParticipant()" class="trip-settings__invite-form-inner">
+            <input
+              type="email"
+              class="trip-settings__invite-input"
+              formControlName="email"
+              placeholder="email@ejemplo.com"
+              placeholder="email@ejemplo.com"
+            />
+            <button
+              type="submit"
+              class="trip-settings__invite-btn trip-settings__invite-btn--primary"
+              [disabled]="!inviteForm.valid || inviteLoading"
+            >
+              {{ inviteLoading ? 'Enviando...' : 'Invitar' }}
+            </button>
+          </form>
+        </div>
+      } @else {
+        <div class="trip-settings__not-leader">
+          <p>Solo el líder del viaje puede invitar a nuevos participantes.</p>
+        </div>
+      }
+    </section>
   </div>
 </div>

@@ -138,6 +138,65 @@ export class TripService {
   }
 
   /**
+   * Obtener participantes de un viaje
+   * GET /api/trips/:id/participants
+   */
+  getTripParticipants(tripId: number): Observable<any[]> {
+    const participants = this.persistence.getTripParticipants(String(tripId));
+    return new Observable(observer => {
+      observer.next(participants);
+      observer.complete();
+    });
+  }
+
+  /**
+   * Invitar a un participante al viaje (solo el líder puede invitar)
+   * POST /api/trips/:id/invite
+   */
+  inviteParticipant(tripId: number, email: string): Observable<any> {
+    const user = this.persistence.getCurrentUser();
+    if (!user) {
+      return new Observable(observer => observer.error({ statusCode: 401, message: 'No autenticado' }));
+    }
+
+    // Solo el líder puede invitar
+    if (!this.persistence.isTripLeader(tripId, user.id)) {
+      return new Observable(observer => observer.error({ statusCode: 403, message: 'Solo el líder del viaje puede invitar participantes' }));
+    }
+
+    // Buscar usuario por email
+    const invitedUser = this.persistence.findUserByEmail(email);
+    if (!invitedUser) {
+      return new Observable(observer => observer.error({ statusCode: 404, message: 'Usuario no encontrado con ese email' }));
+    }
+
+    // Agregar participante
+    this.persistence.addTripParticipant(String(tripId), invitedUser.id);
+
+    return new Observable(observer => {
+      observer.next({ success: true, message: 'Participante invitado correctamente' });
+      observer.complete();
+    });
+  }
+
+  /**
+   * Verificar si el usuario actual es líder de un viaje
+   */
+  isTripLeader(tripId: number): Observable<boolean> {
+    const user = this.persistence.getCurrentUser();
+    if (!user) {
+      return new Observable(observer => {
+        observer.next(false);
+        observer.complete();
+      });
+    }
+    return new Observable(observer => {
+      observer.next(this.persistence.isTripLeader(tripId, user.id));
+      observer.complete();
+    });
+  }
+
+  /**
    * Guarda un borrador de viaje en sessionStorage (flujo invitado)
    */
   saveGuestTrip(tripData: TripFormData): void {

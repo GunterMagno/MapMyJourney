@@ -1,6 +1,12 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import {
+  FormsModule,
+  ReactiveFormsModule,
+  FormBuilder,
+  FormGroup,
+  Validators
+} from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TripService } from '../../../../core/services/trip.service';
 import { ToastService } from '../../../../core/services/toast.service';
@@ -20,7 +26,7 @@ interface TripSettings {
 @Component({
   selector: 'app-trip-settings',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, ReactiveFormsModule],
   templateUrl: './trip-settings.html',
   styleUrl: './trip-settings.scss'
 })
@@ -45,12 +51,24 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
   private autoSaveSubject$ = new Subject<void>();
   private tripId: number = 0;
 
+  // Invitaciones y participantes
+  inviteForm: FormGroup;
+  participants: any[] = [];
+  isLeader = false;
+  inviteLoading = false;
+  inviteEmail = '';
+
   constructor(
+    private fb: FormBuilder,
     private tripService: TripService,
     private toastService: ToastService,
     private autoSaveStateService: AutoSaveStateService,
     private route: ActivatedRoute
-  ) {}
+  ) {
+    this.inviteForm = this.fb.group({
+      email: ['', [Validators.required, Validators.email]]
+    });
+  }
 
   ngOnInit(): void {
     // Register auto-save callback for sidebar button
@@ -73,6 +91,8 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
     this.route.parent?.params.pipe(takeUntil(this.destroy$)).subscribe(params => {
       this.tripId = parseInt(params['id'], 10);
       this.loadTripSettings();
+      this.loadParticipants();
+      this.checkLeader();
     });
   }
 
@@ -240,6 +260,52 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
       this.errorMessage = '';
       this.successMessage = '';
     }, 3000);
+  }
+
+  // ============================================================================
+  // PARTICIPANTES E INVITACIONES
+  // ============================================================================
+
+  loadParticipants(): void {
+    this.tripService.getTripParticipants(this.tripId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (participants: any[]) => {
+        this.participants = participants;
+      },
+      error: () => {
+        this.participants = [];
+      }
+    });
+  }
+
+  checkLeader(): void {
+    this.tripService.isTripLeader(this.tripId).pipe(takeUntil(this.destroy$)).subscribe({
+      next: (isLeader: boolean) => {
+        this.isLeader = isLeader;
+      },
+      error: () => {
+        this.isLeader = false;
+      }
+    });
+  }
+
+  inviteParticipant(): void {
+    if (!this.inviteForm.valid || !this.isLeader) return;
+
+    const email = this.inviteForm.value.email;
+    this.inviteLoading = true;
+
+    this.tripService.inviteParticipant(this.tripId, email).pipe(takeUntil(this.destroy$)).subscribe({
+      next: () => {
+        this.toastService.success('Participante invitado correctamente');
+        this.inviteForm.reset();
+        this.inviteLoading = false;
+        this.loadParticipants();
+      },
+      error: (err) => {
+        this.inviteLoading = false;
+        this.toastService.error(err.message || 'Error al invitar participante');
+      }
+    });
   }
 
   private clearSuccessMessage(): void {
