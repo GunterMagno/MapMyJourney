@@ -8,7 +8,6 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router } from '@angular/router';
-import { ThemeService } from '../../../services/theme.service';
 import { AuthService } from '../../../services/auth.service';
 import { CommunicationService } from '../../../services/communication.service';
 import { Subject } from 'rxjs';
@@ -17,9 +16,9 @@ import { takeUntil } from 'rxjs/operators';
 /**
  * Header component (Navbar) with:
  * - Secure DOM manipulation using ViewChild
- * - Event binding for menu toggle and theme switching
+ * - Event binding for menu toggle
  * - @HostListener for window resize and ESC key
- * - Integration with services (Theme, Auth, Communication)
+ * - Integration with services (Auth, Communication)
  * - Unidirectional Data Flow pattern
  * - FASE 1: DOM and Events implementation
  */
@@ -35,7 +34,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
   @ViewChild('hamburgerBtn') hamburgerBtn!: ElementRef;
 
   isMobileMenuOpen = false;
-  isDarkTheme = false;
   isLoggedIn = false;
   showMyTripsBtn = false;
   showCreateTripBtn = false;
@@ -45,23 +43,12 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   constructor(
-    private themeService: ThemeService,
     private authService: AuthService,
     private communicationService: CommunicationService,
     private router: Router
   ) {}
 
   ngOnInit(): void {
-    // Initialize theme from ThemeService (replaces localStorage manual check)
-    this.isDarkTheme = this.themeService.isDarkModeActive();
-
-    // Subscribe to theme changes
-    this.themeService.isDarkMode$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(isDark => {
-        this.isDarkTheme = isDark;
-      });
-
     // Subscribe to authentication status
     this.authService.isAuthenticated$
       .pipe(takeUntil(this.destroy$))
@@ -92,14 +79,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
    */
   closeMobileMenu(): void {
     this.isMobileMenuOpen = false;
-  }
-
-  /**
-   * FASE 1: Toggle theme using ThemeService
-   * Renderer2 is used in ThemeService for secure DOM manipulation
-   */
-  toggleTheme(): void {
-    this.themeService.toggleTheme();
   }
 
   /**
@@ -166,7 +145,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     const menuElement = this.mobileMenu?.nativeElement;
     const buttonElement = this.hamburgerBtn?.nativeElement;
 
-
     const clickedInMenu = menuElement && menuElement.contains(target);
     const clickedButton = buttonElement && buttonElement.contains(target);
 
@@ -202,4 +180,3 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 }
-

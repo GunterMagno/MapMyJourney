@@ -44,58 +44,9 @@
   --info-color: var(--quinary-color);
   --dark-color: #141414;
 
-  // TRANSICIÓN SUAVE AL CAMBIAR TEMA
+  // TRANSICIÓN SUAVE (solo tema claro)
   --theme-transition: background-color 0.3s ease,
                       color 0.3s ease,
                       border-color 0.3s ease,
                       box-shadow 0.3s ease;
-}
-
-// TEMA OSCURO - SELECTOR [data-theme="dark"]
-[data-theme="dark"] {
-  // FONDOS - TEMA OSCURO
-  --bg-body: #1A1A1A;
-  --bg-elevated: #1F1F1F;
-  --bg-card: #1A1A1A;
-  --bg-surface: #252525;
-  --bg-input: #252525;
-  --bg-light: #242424;
-
-  // TEXTOS - TEMA OSCURO
-  --text-main: #FFFFFF;
-  --text-secondary: #D0D0D0;
-  --text-inverse: #1A1A1A;
-  --text-muted: #6B7280;
-  --text-danger: #F87171;
-  --text-success: #4ADE80;
-
-  // BORDES - TEMA OSCURO
-  --border-color: #404040;
-  --border-light: #2D2D2D;
-  --border-dark: #555555;
-
-  // SOMBRAS - TEMA OSCURO
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
-  --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.6);
-
-  // COLORES DE MARCA - MODO OSCURO
-  --principal-color: #FF6BE8;
-  --secondary-color: #FF9A6B;
-  --tertiary-color: #FFED8A;
-  --quaternary-color: #7BE6D8;
-  --quinary-color: #9BE7FF;
-
-  // Colores semánticos (modo oscuro)
-  --correct-color: #8BEE9E;
-  --error-color: #FF8787;
-  --warning-color: var(--secondary-color);
-  --info-color: var(--quinary-color);
-  --dark-color: #141414;
-}
-
-// VARIABLES HEREDADAS (compatibilidad con código anterior)
-.dark-mode {
-  @extend [data-theme="dark"];
 }

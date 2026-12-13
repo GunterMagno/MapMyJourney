@@ -112,16 +112,6 @@ export class ItineraryPageComponent implements OnInit {
   }
 
   /**
-   * Toggle del tema oscuro
-   */
-  toggleDarkMode(): void {
-    const html = document.documentElement;
-    const isDark = html.getAttribute('data-theme') === 'dark';
-    html.setAttribute('data-theme', isDark ? 'light' : 'dark');
-    localStorage.setItem('theme', isDark ? 'light' : 'dark');
-  }
-
-  /**
    * Manejador para el evento drop de CDK
    * @param event Evento del drop
    */
