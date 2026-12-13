@@ -1,6 +1,6 @@
 /**
  * Itinerary Page Component Styles
-qq * FASE 5: Drag & Drop Itinerary with Modern Travel Design
+ * FASE 5: Drag & Drop Itinerary with Modern Travel Design
  * BEM Methodology + SCSS Variables
  */
 
@@ -63,7 +63,7 @@ qq * FASE 5: Drag & Drop Itinerary with Modern Travel Design
     z-index: 0;
   }
   
-  // Contenido por encima del fondo
+  // Content above background
   > * {
     position: relative;
     z-index: 1;
@@ -126,7 +126,7 @@ qq * FASE 5: Drag & Drop Itinerary with Modern Travel Design
 }
 
 // ============================================================================
-// DAYS SELECTOR NAV - Grid colorido (cuadraditos pequeños)
+// DAYS SELECTOR NAV - Horizontal days row with arrows
 // ============================================================================
 
 .days-selector {
@@ -167,6 +167,7 @@ qq * FASE 5: Drag & Drop Itinerary with Modern Travel Design
       padding: 2rem 0.5rem;
     }
   }
+}
 
 .day-card {
   display: flex;
@@ -308,20 +309,20 @@ qq * FASE 5: Drag & Drop Itinerary with Modern Travel Design
   justify-content: space-between;
   gap: var(--spacing-2);
   padding: 0 var(--spacing-3);
-
+  
   &:hover {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(239, 71, 111, 0.3);
     opacity: 0.95;
   }
-
+  
   &:active {
     transform: translateY(0);
   }
-
+  
   &--completed {
     background-color: var(--quaternary-color);
-
+    
     &:hover {
       box-shadow: 0 4px 12px rgba(139, 204, 82, 0.3);
     }

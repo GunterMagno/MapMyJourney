@@ -275,7 +275,7 @@ export class ChatComponent implements OnInit {
   }
 
   loadMessages(): void {
-    this.messages = this.persistence.getChatMessages(this.tripId);
+    this.messages = this.persistence.getChatMessages(this.tripId());
   }
 
   sendMessage(): void {
@@ -286,14 +286,14 @@ export class ChatComponent implements OnInit {
 
     const msg: ChatMessage = {
       id: 'msg-' + Date.now(),
-      tripId: this.tripId,
+      tripId: this.tripId(),
       userId: this.currentUserId,
       userName: userName,
       message: this.newMessage.trim(),
       createdAt: new Date().toISOString()
     };
 
-    this.persistence.addChatMessage(this.tripId, msg);
+    this.persistence.addChatMessage(this.tripId(), msg);
     this.newMessage = '';
     this.loadMessages();
   }

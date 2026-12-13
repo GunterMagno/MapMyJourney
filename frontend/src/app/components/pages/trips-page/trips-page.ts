@@ -295,13 +295,13 @@ export class TripsPageComponent implements OnInit, OnDestroy {
 
     const newBudget = prompt(
       `Presupuesto global actual: ${trip.budget || 0} EUR\nIngresa el nuevo presupuesto global:`,
-      trip.budget || ''
+      String(trip.budget || '')
     );
     if (newBudget === null) return;
 
     const newBudgetPerPerson = prompt(
       `Presupuesto por persona actual: ${trip.budgetPerPerson || 0} EUR\nIngresa el nuevo presupuesto por persona:`,
-      trip.budgetPerPerson || ''
+      String(trip.budgetPerPerson || '')
     );
     if (newBudgetPerPerson === null) return;
 

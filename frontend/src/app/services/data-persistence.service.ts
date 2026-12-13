@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { User, Trip, Expense, CreateExpenseDto } from '../core/models';
+import { User, Trip, Expense, CreateExpenseDto, Participant } from '../core/models';
 import { ItineraryDay } from '../core/models/itinerary.model';
 
 /**

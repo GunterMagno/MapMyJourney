@@ -12,7 +12,7 @@ import { ExpenseSummary } from '../../../../models/dashboard.model';
   styleUrl: './dashboard-expenses-widget.scss'
 })
 export class DashboardExpensesWidgetComponent {
-  @Input() expenses: ExpenseSummary = { total: 0, budget: 0, remaining: 0, items: [] };
+  @Input() expenses: ExpenseSummary = { total: 0, budget: 0, budgetPerPerson: 0, remaining: 0, items: [] };
 
   addExpense(): void {
     console.log('Añadir nuevo gasto');

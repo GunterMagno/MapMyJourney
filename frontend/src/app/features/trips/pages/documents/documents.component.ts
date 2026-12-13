@@ -2,8 +2,10 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { DataPersistenceService } from '../../../services/data-persistence.service';
-import { ToastService } from '../../../core/services/toast.service';
+import { DataPersistenceService } from '../../../../services/data-persistence.service';
+import { ToastService } from '../../../../core/services/toast.service';
+import { HeaderComponent } from '../../../../components/layout/header/header';
+import { FooterComponent } from '../../../../components/layout/footer/footer';
 
 export interface DocumentItem {
   id: string;
@@ -18,7 +20,7 @@ export interface DocumentItem {
 @Component({
   selector: 'app-documents',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HeaderComponent, FooterComponent],
   template: `
     <div class="documents-page">
       <app-header></app-header>
@@ -69,7 +71,7 @@ export interface DocumentItem {
           <!-- Lista de documentos -->
           <h2 class="documents-section-title">Mis Documentos</h2>
 
-          <div class="documents-list" *ngIf="documents.length > 0; else noDocs">
+          <div class="documents-list" *ngIf="documents.length > 0; else noDocuments">
             <div *ngFor="let doc of documents" class="documents-item">
               <div class="documents-item__info">
                 <span class="documents-item__icon">📄</span>
@@ -95,7 +97,7 @@ export interface DocumentItem {
             </div>
           </div>
 
-          <div class="no-docs" *ngIf="documents.length === 0">
+          <div class="no-documents" *ngIf="documents.length === 0">
             <p>No hay documentos aún. Sube tu primer archivo.</p>
           </div>
         </section>
@@ -298,7 +300,7 @@ export interface DocumentItem {
       color: var(--text-inverse);
     }
 
-    .no-docs {
+    .no-documents {
       text-align: center;
       padding: var(--spacing-12);
       color: var(--text-secondary);

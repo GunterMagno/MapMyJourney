@@ -8,7 +8,7 @@ import {
   Validators
 } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { TripService } from '../../../../core/services/trip.service';
+import { TripService } from '../../../../services/trip.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { AutoSaveStateService } from '../../../../core/services/auto-save-state.service';
 import { Subject, debounceTime } from 'rxjs';
@@ -301,7 +301,7 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
         this.inviteLoading = false;
         this.loadParticipants();
       },
-      error: (err) => {
+      error: (err: any) => {
         this.inviteLoading = false;
         this.toastService.error(err.message || 'Error al invitar participante');
       }

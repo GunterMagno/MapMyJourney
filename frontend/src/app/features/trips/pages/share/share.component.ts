@@ -1,13 +1,16 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { Router, ActivatedRoute } from '@angular/router';
 import { TripService } from '../../../../services/trip.service';
 import { ToastService } from '../../../../core/services/toast.service';
+import { HeaderComponent } from '../../../../components/layout/header/header';
+import { FooterComponent } from '../../../../components/layout/footer/footer';
 
 @Component({
   selector: 'app-share',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, FormsModule, HeaderComponent, FooterComponent],
   template: `
     <div class="share-page">
       <app-header></app-header>

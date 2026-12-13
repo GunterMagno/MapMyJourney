@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataPersistenceService } from '../../../../services/data-persistence.service';
 import { ToastService } from '../../../../core/services/toast.service';
+import { HeaderComponent } from '../../../../components/layout/header/header';
+import { FooterComponent } from '../../../../components/layout/footer/footer';
 
 interface PollOption {
   id: string;
@@ -25,7 +27,7 @@ interface Poll {
 @Component({
   selector: 'app-polls',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, HeaderComponent, FooterComponent],
   template: `
     <div class="polls-page">
       <app-header></app-header>
@@ -86,7 +88,7 @@ interface Poll {
               <button
                 type="submit"
                 class="polls-btn-create"
-                [disabled]="!newPollQuestion.trim() || newPollOptions.some(o => !o.text.trim())"
+                [disabled]="!canCreatePoll()"
               >
                 Crear Votación
               </button>
@@ -117,10 +119,7 @@ interface Poll {
                         <span class="polls-poll-option-votes">{{ opt.votes }} voto{{ opt.votes !== 1 ? 's' : '' }}</span>
                       </div>
                       <div class="polls-poll-option-bar">
-                        <div
-                          class="polls-poll-option-bar-fill"
-                          [style.width.%]="getVotePercentage(poll.id, opt.id)"
-                        ></div>
+                        <div class="polls-poll-option-bar-fill" [style.width.%]="getVotePercentage(poll.id, opt.id)"></div>
                       </div>
                     </div>
                   }
@@ -128,10 +127,7 @@ interface Poll {
 
                 <div class="polls-poll-actions">
                   @if (!poll.isClosed && !userHasVoted(poll.id)) {
-                    <button
-                      class="polls-btn-vote"
-                      (click)="vote(poll.id, getFirstOptionId(poll))"
-                    >
+                    <button class="polls-btn-vote" (click)="vote(poll.id, poll.options[0]?.id)">
                       Votar
                     </button>
                   } @else if (poll.isClosed) {
@@ -157,6 +153,7 @@ interface Poll {
     .polls-page {
       min-height: 100vh;
       background-color: var(--bg-body);
+      font-family: var(--font-tertiary);
     }
 
     .polls-main {
@@ -220,6 +217,12 @@ interface Poll {
       font-family: var(--font-tertiary);
       color: var(--text-main);
       background: var(--bg-body);
+    }
+
+    .polls-form-input:focus {
+      outline: none;
+      border-color: var(--principal-color);
+      box-shadow: 0 0 0 3px rgba(239, 71, 111, 0.1);
     }
 
     .polls-options-list {
@@ -496,6 +499,10 @@ export class PollsComponent implements OnInit {
     }
   }
 
+  canCreatePoll(): boolean {
+    return !!this.newPollQuestion.trim() && this.newPollOptions.every(o => o.text.trim() !== '');
+  }
+
   createPoll(): void {
     if (!this.newPollQuestion.trim()) return;
     if (this.newPollOptions.some(o => !o.text.trim())) return;
@@ -538,20 +545,17 @@ export class PollsComponent implements OnInit {
     const user = this.persistence.getCurrentUser();
     const userId = user?.id || 'unknown';
 
-    // Verificar si ya votó en esta encuesta
     if (this.userHasVoted(pollId)) {
       this.toastService.error('Ya votaste en esta encuesta');
       return;
     }
 
-    // Registrar voto
     const option = poll.options.find(o => o.id === optionId);
     if (option) {
       option.votes++;
       option.votedBy.push(userId);
     }
 
-    // Guardar
     const allPolls = this.persistence.getPolls() || [];
     const pollIndex = allPolls.findIndex(p => p.id === pollId);
     if (pollIndex !== -1) {
@@ -585,11 +589,4 @@ export class PollsComponent implements OnInit {
     const option = poll.options.find(o => o.id === optionId);
     return option ? Math.round((option.votes / total) * 100) : 0;
   }
-
-  getFirstOptionId(poll: Poll): string {
-    return poll.options[0]?.id || '';
-  }
-
-  // Métodos para guardar encuestas en DataPersistenceService
-  // (estos se agregan abajo)
 }
