@@ -15,13 +15,13 @@
   &--sm {
     padding: var(--spacing-2) var(--spacing-4);
     font-size: var(--font-size-small);
-    min-height: 32px;
+    min-height: 40px;
   }
 
   &--md {
     padding: var(--spacing-3) var(--spacing-6);
     font-size: var(--font-size-medium);
-    min-height: 40px;
+    min-height: 44px;
   }
 
   &--lg {
@@ -178,24 +178,24 @@
     }
   }
 
-  // Mobile responsive - reduce padding and font size
+  // Mobile responsive - maintain accessible touch targets (≥44px)
   @media (max-width: var(--breakpoint-mobile-max)) {
     &--sm {
       padding: var(--spacing-1) var(--spacing-3);
-      font-size: 12px;
-      min-height: 28px;
+      font-size: 14px;
+      min-height: 40px;
     }
 
     &--md {
       padding: var(--spacing-2) var(--spacing-4);
-      font-size: 13px;
-      min-height: 36px;
+      font-size: 16px;
+      min-height: 44px;
     }
 
     &--lg {
       padding: var(--spacing-3) var(--spacing-6);
-      font-size: 14px;
-      min-height: 40px;
+      font-size: 18px;
+      min-height: 48px;
     }
   }
 }

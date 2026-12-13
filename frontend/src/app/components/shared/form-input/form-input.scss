@@ -30,6 +30,7 @@
 
   &__field {
     width: 100%;
+    min-height: 44px;
     padding: var(--spacing-3);
     border: var(--border-medium) solid var(--border-color);
     border-radius: var(--border-radius-small);
@@ -103,8 +104,8 @@
     color: var(--text-secondary);
     transition: opacity var(--transition-fast), color var(--transition-fast);
     z-index: 10;
-    width: 28px;
-    height: 28px;
+    width: 44px;
+    height: 44px;
 
     svg {
       width: 20px;

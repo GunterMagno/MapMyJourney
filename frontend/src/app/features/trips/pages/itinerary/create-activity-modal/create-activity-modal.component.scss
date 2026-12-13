@@ -69,12 +69,12 @@
 .modal-close {
   background: none;
   border: none;
-  font-size: var(--font-size-large);
+  font-size: var(--font-size-medium);
   color: var(--text-secondary);
   cursor: pointer;
-  padding: 0;
-  width: 32px;
-  height: 32px;
+  padding: var(--spacing-2);
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -109,6 +109,7 @@
 
 .form-input,
 .form-textarea {
+  min-height: 44px;
   padding: var(--spacing-3);
   border: 1px solid var(--border-color);
   border-radius: var(--border-radius-small);
@@ -161,8 +162,8 @@
 .location-icon {
   position: absolute;
   right: var(--spacing-3);
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   color: var(--text-secondary);
   pointer-events: none;
 }
@@ -182,8 +183,8 @@
 }
 
 .radio-input {
-  width: 18px;
-  height: 18px;
+  width: 24px;
+  height: 24px;
   cursor: pointer;
 }
 
@@ -198,6 +199,7 @@
 }
 
 .btn {
+  min-height: 44px;
   padding: var(--spacing-3) var(--spacing-6);
   border: none;
   border-radius: var(--border-radius-small);

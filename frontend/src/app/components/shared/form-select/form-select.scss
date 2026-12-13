@@ -25,6 +25,7 @@
 
   &__field {
     width: 100%;
+    min-height: 44px;
     padding: var(--spacing-3);
     border: var(--border-medium) solid var(--border-color);
     border-radius: var(--border-radius-small);
