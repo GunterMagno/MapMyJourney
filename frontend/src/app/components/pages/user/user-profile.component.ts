@@ -5,6 +5,8 @@ import { Router } from '@angular/router';
 import { FormComponent } from '../../../core/guards/pending-changes.guard';
 import { AuthService } from '../../../services/auth.service';
 import { UserService } from '../../../services/user.service';
+import { TripService } from '../../../services/trip.service';
+import { CommunicationService } from '../../../services/communication.service';
 import { ToastService } from '../../../core/services/toast.service';
 import { User } from '../../../core/models';
 import { Subject } from 'rxjs';
@@ -61,6 +63,15 @@ function passwordMatchValidator(control: AbstractControl): ValidationErrors | nu
           </button>
         </div>
       </section>
+
+      <!-- BOTÓN CREAR VIAJE -->
+      <button
+        type="button"
+        class="profile__button profile__button--primary"
+        (click)="createTripFromProfile()"
+      >
+        ✈️ Crear un Viaje
+      </button>
 
       <form [formGroup]="form" (ngSubmit)="onSubmit()" class="profile__form">
         <!-- DATOS BÁSICOS -->
@@ -691,6 +702,8 @@ export class UserProfileComponent implements OnInit, OnDestroy, FormComponent {
   private userService = inject(UserService);
   private toastService = inject(ToastService);
   private fb = inject(FormBuilder);
+  private tripService = inject(TripService);
+  private communicationService = inject(CommunicationService);
 
   constructor() {
     this.form = this.fb.group({
@@ -727,6 +740,13 @@ export class UserProfileComponent implements OnInit, OnDestroy, FormComponent {
   getAvatarUrl(): string {
     const currentUser = this.authService.getCurrentUser();
     return currentUser?.profilePicture || 'assets/profile-picture.webp';
+  }
+
+  /**
+   * Crea un nuevo viaje desde el perfil
+   */
+  createTripFromProfile(): void {
+    this.communicationService.openModal('create-trip');
   }
 
   /**
