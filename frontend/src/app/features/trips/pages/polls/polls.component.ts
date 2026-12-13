@@ -137,9 +137,11 @@ interface Poll {
             }
           </div>
 
-          <div class="no-polls" *ngIf="polls.length === 0">
-            <p>No hay votaciones aún. Crea la primera.</p>
-          </div>
+          <ng-template #noPolls>
+            <div class="no-polls">
+              <p>No hay votaciones aún. Crea la primera.</p>
+            </div>
+          </ng-template>
         </section>
       </main>
 
