@@ -12,6 +12,7 @@ export interface TripFormData {
   startDate: string;
   endDate: string;
   budget?: number;
+  budgetPerPerson?: number;
 }
 
 export interface Trip {
@@ -21,8 +22,10 @@ export interface Trip {
   startDate: string;
   endDate: string;
   budget?: number;
+  budgetPerPerson?: number;
   description?: string;
   tripCode?: string;
+  shareCode?: string;
   imageUrl?: string;
   participantIds?: string[];
   ownerId?: string;

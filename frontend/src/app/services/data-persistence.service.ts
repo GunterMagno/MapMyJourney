@@ -309,6 +309,7 @@ export class DataPersistenceService {
       startDate: '2026-03-10',
       endDate: '2026-03-20',
       budget: 2500,
+      budgetPerPerson: 2500,
       description: 'Aventura por Japón visitando templos, ciudades y comida increíble.',
       imageUrl: undefined,
       participantIds: ['user-1'],

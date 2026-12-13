@@ -15,7 +15,8 @@ export interface Trip {
   destination: string;
   startDate: string;
   endDate: string;
-  budget?: number;
+  budget?: number;              // Presupuesto global del viaje
+  budgetPerPerson?: number;     // Presupuesto por persona
   description?: string;
   tripCode?: string;
   shareCode?: string;  // Código único para compartir el viaje
@@ -36,6 +37,7 @@ export interface CreateTripDto {
   startDate: string;
   endDate: string;
   budget?: number;
+  budgetPerPerson?: number;
   description?: string;
 }
 

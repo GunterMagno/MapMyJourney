@@ -146,6 +146,7 @@ export class LocalApiService {
       startDate: tripData.startDate,
       endDate: tripData.endDate,
       budget: tripData.budget,
+      budgetPerPerson: tripData.budgetPerPerson,
       description: tripData.description,
       imageUrl: tripData.imageUrl,
       participantIds: user ? [user.id] : [],
