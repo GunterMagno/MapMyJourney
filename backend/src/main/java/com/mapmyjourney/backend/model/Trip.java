@@ -63,6 +63,10 @@ public class Trip {
     @Column(precision = 10, scale = 2)
     private BigDecimal budget;
 
+    @DecimalMin(value = "0.0", inclusive = true, message = "El presupuesto por persona debe ser mayor o igual a 0")
+    @Column(precision = 10, scale = 2)
+    private BigDecimal budgetPerPerson;
+
     /**
      * Código único para invitar a otros usuarios al viaje.
      * Generado automáticamente.
