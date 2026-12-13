@@ -141,7 +141,7 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
       endDate: this.formatDateForServer(this.tripSettings.endDate)
     };
 
-    this.tripService.updateTrip(this.tripId.toString(), updateData).pipe(takeUntil(this.destroy$)).subscribe({
+    this.tripService.updateTrip(this.tripId, updateData).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         this.originalSettings = JSON.parse(JSON.stringify(this.tripSettings));
         this.isSaved = true;
@@ -209,7 +209,7 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
       endDate: this.formatDateForServer(this.tripSettings.endDate)
     };
 
-    this.tripService.updateTrip(this.tripId.toString(), updateData).pipe(takeUntil(this.destroy$)).subscribe({
+    this.tripService.updateTrip(this.tripId, updateData).pipe(takeUntil(this.destroy$)).subscribe({
       next: () => {
         this.originalSettings = JSON.parse(JSON.stringify(this.tripSettings));
         this.isSaved = true;

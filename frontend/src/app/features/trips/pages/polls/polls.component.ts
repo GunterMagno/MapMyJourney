@@ -100,7 +100,6 @@ interface Poll {
 
           <div class="polls-list" *ngIf="polls.length > 0; else noPolls">
             @for (poll of polls; track poll.id) {
-              <div class="polls-poll-card" [class.polls-poll-card--closed]="poll.isClosed">
                 <div class="polls-poll-header">
                   <h3 class="polls-poll-question">{{ poll.question }}</h3>
                   <span
@@ -127,7 +126,7 @@ interface Poll {
 
                 <div class="polls-poll-actions">
                   @if (!poll.isClosed && !userHasVoted(poll.id)) {
-                    <button class="polls-btn-vote" (click)="vote(poll.id, poll.options[0]?.id)">
+                    <button class="polls-btn-vote" (click)="vote(poll.id, poll.options[0]?.id || '')">
                       Votar
                     </button>
                   } @else if (poll.isClosed) {
@@ -140,7 +139,7 @@ interface Poll {
             }
           </div>
 
-          <div class="no-polls" *ngIf="polls.length === 0">
+          <div class="no-polls" #noPolls *ngIf="polls.length === 0">
             <p>No hay votaciones aún. Crea la primera.</p>
           </div>
         </section>

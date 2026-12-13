@@ -97,7 +97,7 @@ export interface DocumentItem {
             </div>
           </div>
 
-          <div class="no-documents" *ngIf="documents.length === 0">
+          <div class="no-documents" #noDocuments *ngIf="documents.length === 0">
             <p>No hay documentos aún. Sube tu primer archivo.</p>
           </div>
         </section>
