@@ -26,6 +26,7 @@ export class DataPersistenceService {
     TRIPS: 'mmj_trips',
     EXPENSES: 'mmj_expenses',
     ITINERARIES: 'mmj_itineraries',
+    SHARED_TRIPS: 'mmj_shared_trips',  // map: shareCode -> tripId
     AUTH_TOKEN: 'mmj_auth_token',
     CURRENT_USER: 'mmj_current_user'
   };
@@ -89,6 +90,35 @@ export class DataPersistenceService {
     // También limpiar gastos e itinerario de ese viaje
     this.deleteExpensesByTrip(String(id));
     this.deleteItinerary(String(id));
+    // Limpiar código de compartir si existe
+    this.removeShareCode(String(id));
+  }
+
+  // ============================================================================
+  // COMPARTIR VIAJES
+  // ============================================================================
+
+  getShareCode(tripId: string): string | null {
+    const shared = this._get<Record<string, string>>(this.KEYS.SHARED_TRIPS, {});
+    return shared[tripId] || null;
+  }
+
+  setShareCode(tripId: string, code: string): void {
+    const shared = this._get<Record<string, string>>(this.KEYS.SHARED_TRIPS, {});
+    shared[tripId] = code;
+    this._set(this.KEYS.SHARED_TRIPS, shared);
+  }
+
+  removeShareCode(tripId: string): void {
+    const shared = this._get<Record<string, string>>(this.KEYS.SHARED_TRIPS, {});
+    delete shared[tripId];
+    this._set(this.KEYS.SHARED_TRIPS, shared);
+  }
+
+  getTripByShareCode(code: string): number | null {
+    const shared = this._get<Record<string, string>>(this.KEYS.SHARED_TRIPS, {});
+    const tripId = Object.keys(shared).find(k => shared[k] === code);
+    return tripId ? parseInt(tripId, 10) : null;
   }
 
   // ============================================================================

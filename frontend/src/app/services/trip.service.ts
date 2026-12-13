@@ -102,6 +102,42 @@ export class TripService {
   }
 
   /**
+   * Generar código único para compartir un viaje
+   * Devuelve el código de compartir
+   */
+  shareTrip(tripId: number): Observable<string> {
+    const trip = this.persistence.getTripById(tripId);
+    if (!trip) {
+      return new Observable(observer => observer.error({ statusCode: 404, message: 'Viaje no encontrado' }));
+    }
+
+    // Generar código único si no existe
+    let code = trip.shareCode;
+    if (!code) {
+      code = 'MMJ-' + Math.random().toString(36).substring(2, 8).toUpperCase();
+      this.persistence.setShareCode(String(tripId), code);
+      this.persistence.updateTrip(tripId, { shareCode: code });
+    }
+
+    return new Observable(observer => {
+      observer.next(code);
+      observer.complete();
+    });
+  }
+
+  /**
+   * Obtener un viaje por su código de compartir
+   * GET /api/trips/shared/:code
+   */
+  getSharedTrip(code: string): Observable<Trip> {
+    const tripId = this.persistence.getTripByShareCode(code);
+    if (!tripId) {
+      return new Observable(observer => observer.error({ statusCode: 404, message: 'Código de compartir no válido' }));
+    }
+    return this.api.getTripById(tripId);
+  }
+
+  /**
    * Guarda un borrador de viaje en sessionStorage (flujo invitado)
    */
   saveGuestTrip(tripData: TripFormData): void {

@@ -18,6 +18,7 @@ export interface Trip {
   budget?: number;
   description?: string;
   tripCode?: string;
+  shareCode?: string;  // Código único para compartir el viaje
   imageUrl?: string;
   participantIds?: string[]; // IDs de usuarios
   ownerId?: string;
