@@ -83,11 +83,9 @@ public class Activity {
     @JoinColumn(name = "trip_id", nullable = false)
     private Trip trip;
 
-    @Builder.Default
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    @Builder.Default
     @Column(nullable = false)
     private LocalDateTime updatedAt = LocalDateTime.now();
 

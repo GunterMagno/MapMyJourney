@@ -44,17 +44,22 @@ public class TripCreateRequestDTO {
     @JsonProperty("budget")
     private BigDecimal budget;
     
+    @DecimalMin(value = "0.0", message = "El presupuesto por persona debe ser mayor o igual a 0")
+    @JsonProperty("budgetPerPerson")
+    private BigDecimal budgetPerPerson;
+    
     public TripCreateRequestDTO() {
     }
     
     public TripCreateRequestDTO(String title, String destination, String description, 
-                               LocalDate startDate, LocalDate endDate, BigDecimal budget) {
+                               LocalDate startDate, LocalDate endDate, BigDecimal budget, BigDecimal budgetPerPerson) {
         this.title = title;
         this.destination = destination;
         this.description = description;
         this.startDate = startDate;
         this.endDate = endDate;
         this.budget = budget;
+        this.budgetPerPerson = budgetPerPerson;
     }
 
     public TripCreateRequestDTO(String title, String destination, String description, String imageUrl,
@@ -122,5 +127,13 @@ public class TripCreateRequestDTO {
     
     public void setBudget(BigDecimal budget) {
         this.budget = budget;
+    }
+    
+    public BigDecimal getBudgetPerPerson() {
+        return budgetPerPerson;
+    }
+    
+    public void setBudgetPerPerson(BigDecimal budgetPerPerson) {
+        this.budgetPerPerson = budgetPerPerson;
     }
 }

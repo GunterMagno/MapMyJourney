@@ -36,6 +36,8 @@ public class TripDTO {
 
     private BigDecimal budget;
 
+    private BigDecimal budgetPerPerson;
+
     private String tripCode;
 
     private LocalDateTime createdAt;

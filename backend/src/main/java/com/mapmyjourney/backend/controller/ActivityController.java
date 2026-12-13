@@ -25,7 +25,7 @@ import java.util.List;
  * DELETE /api/trips/{tripId}/activities/{activityId} - Eliminar una actividad
  */
 @RestController
-@RequestMapping("/api/trips/{tripId}/activities")
+@RequestMapping("/trips/{tripId}/activities")
 @RequiredArgsConstructor
 @Slf4j
 public class ActivityController {

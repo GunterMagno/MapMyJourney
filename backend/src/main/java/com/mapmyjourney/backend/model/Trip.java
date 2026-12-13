@@ -34,12 +34,12 @@ public class Trip {
     private Long id;
 
     @NotBlank(message = "El título del viaje no puede estar vacío")
-    @Size(min = 1, max = 20, message = "El título debe tener entre 1 y 20 caracteres")
+    @Size(min = 1, max = 100, message = "El título debe tener entre 1 y 100 caracteres")
     @Column(nullable = false)
     private String title;
 
     @NotBlank(message = "El destino no puede estar vacío")
-    @Size(min = 1, max = 20, message = "El destino debe tener entre 1 y 20 caracteres")
+    @Size(min = 1, max = 200, message = "El destino debe tener entre 1 y 200 caracteres")
     @Column(nullable = false)
     private String destination;
 
@@ -71,11 +71,9 @@ public class Trip {
     private String tripCode;
 
     @Column(nullable = false, updatable = false)
-    @Builder.Default
     private LocalDateTime createdAt = LocalDateTime.now();
 
     @Column(nullable = false)
-    @Builder.Default
     private LocalDateTime updatedAt = LocalDateTime.now();
 
     @Builder.Default

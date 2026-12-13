@@ -54,6 +54,8 @@ public class TripService {
         trip.setEndDate(request.getEndDate());
         // El presupuesto ahora es obligatorio (validado en DTO)
         trip.setBudget(request.getBudget());
+        trip.setBudgetPerPerson(request.getBudgetPerPerson());
+        trip.setBudgetPerPerson(request.getBudgetPerPerson());
         trip.setTripCode(generateTripCode());
 
         Trip savedTrip = tripRepository.save(trip);
@@ -195,6 +197,7 @@ public class TripService {
         trip.setEndDate(request.getEndDate());
         // El presupuesto ahora es obligatorio (validado en DTO)
         trip.setBudget(request.getBudget());
+        trip.setBudgetPerPerson(request.getBudgetPerPerson());
 
         Trip updatedTrip = tripRepository.save(trip);
         return mapToDTO(updatedTrip);
@@ -242,6 +245,7 @@ public class TripService {
         dto.setStartDate(trip.getStartDate());
         dto.setEndDate(trip.getEndDate());
         dto.setBudget(trip.getBudget());
+        dto.setBudgetPerPerson(trip.getBudgetPerPerson());
         dto.setTripCode(trip.getTripCode());
         dto.setCreatedAt(trip.getCreatedAt());
         dto.setUpdatedAt(trip.getUpdatedAt());
