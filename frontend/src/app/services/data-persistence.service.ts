@@ -27,6 +27,8 @@ export class DataPersistenceService {
     EXPENSES: 'mmj_expenses',
     ITINERARIES: 'mmj_itineraries',
     SHARED_TRIPS: 'mmj_shared_trips',  // map: shareCode -> tripId
+    POLLS: 'mmj_polls',
+    DOCUMENTS: 'mmj_documents',
     AUTH_TOKEN: 'mmj_auth_token',
     CURRENT_USER: 'mmj_current_user'
   };
@@ -414,5 +416,40 @@ export class DataPersistenceService {
     }
 
     this.saveItinerary('1', itineraryDays);
+  }
+
+  // ============================================================================
+  // ENCUESTAS (POLLs)
+  // ============================================================================
+
+  getPolls(): any[] {
+    return this._get<any[]>(this.KEYS.POLLS, []);
+  }
+
+  savePolls(polls: any[]): void {
+    this._set(this.KEYS.POLLS, polls);
+  }
+
+  // ============================================================================
+  // DOCUMENTOS OFFLINE
+  // ============================================================================
+
+  getDocuments(): any[] {
+    return this._get<any[]>(this.KEYS.DOCUMENTS, []);
+  }
+
+  saveDocuments(documents: any[]): void {
+    this._set(this.KEYS.DOCUMENTS, documents);
+  }
+
+  addDocument(document: any): void {
+    const docs = this.getDocuments();
+    docs.push(document);
+    this.saveDocuments(docs);
+  }
+
+  deleteDocument(id: string): void {
+    const docs = this.getDocuments().filter(d => d.id !== id);
+    this.saveDocuments(docs);
   }
 }
