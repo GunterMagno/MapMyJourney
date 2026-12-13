@@ -29,6 +29,7 @@ export class DataPersistenceService {
     SHARED_TRIPS: 'mmj_shared_trips',  // map: shareCode -> tripId
     POLLS: 'mmj_polls',
     DOCUMENTS: 'mmj_documents',
+    CHATS: 'mmj_chats',  // map: tripId -> mensajes[]
     AUTH_TOKEN: 'mmj_auth_token',
     CURRENT_USER: 'mmj_current_user'
   };
@@ -452,5 +453,27 @@ export class DataPersistenceService {
   deleteDocument(id: string): void {
     const docs = this.getDocuments().filter(d => d.id !== id);
     this.saveDocuments(docs);
+  }
+
+  // ============================================================================
+  // CHAT
+  // ============================================================================
+
+  getChatMessages(tripId: string): any[] {
+    const all = this._get<Record<string, any[]>>(this.KEYS.CHATS, {});
+    return all[tripId] || [];
+  }
+
+  saveChatMessages(tripId: string, messages: any[]): void {
+    const all = this._get<Record<string, any[]>>(this.KEYS.CHATS, {});
+    all[tripId] = messages;
+    this._set(this.KEYS.CHATS, all);
+  }
+
+  addChatMessage(tripId: string, message: any): void {
+    const all = this._get<Record<string, any[]>>(this.KEYS.CHATS, {});
+    if (!all[tripId]) all[tripId] = [];
+    all[tripId].push(message);
+    this._set(this.KEYS.CHATS, all);
   }
 }

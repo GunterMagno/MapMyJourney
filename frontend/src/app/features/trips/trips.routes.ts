@@ -13,7 +13,9 @@ import { TripLayoutComponent } from './components/trip-layout/trip-layout';
  *   ├─ '/gastos': Gestión de gastos
  *   ├─ '/documentos': Documentos del viaje
  *   ├─ '/votaciones': Votaciones del viaje
- *   └─ '/compartir': Compartir viaje
+ *   ├─ '/compartir': Compartir viaje
+ *   ├─ '/configuracion': Configuración del viaje
+ *   └─ '/chat': Chat del viaje
  * 
  * Estrategia de Carga: Lazy Loading (loadChildren)
  * El TripLayoutComponent proporciona el sidebar compartido para todas las vistas
@@ -75,6 +77,12 @@ export const TRIPS_ROUTES: Routes = [
         loadComponent: () => 
           import('./pages/trip-settings/trip-settings').then(m => m.TripSettingsComponent),
         data: { breadcrumb: 'Configuración' }
+      },
+      {
+        path: 'chat',
+        loadComponent: () => 
+          import('./pages/chat/chat.page').then(m => m.ChatPageComponent),
+        data: { breadcrumb: 'Chat' }
       }
     ]
   }

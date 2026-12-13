@@ -127,12 +127,13 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.isCollapsed = !this.isCollapsed;
   }
 
-  /**
-   * Abre el chat en una nueva ventana o modal
-   */
-  openChat(): void {
-    // TODO: Implementar apertura de chat
-    console.log('Abriendo chat...');
+  /**  
+   * Abre el chat del viaje  
+   */  
+  openChat(): void {  
+    if (this.tripInfo?.id) {  
+      this.router.navigate(['/trips', this.tripInfo.id, 'chat']);  
+    }  
   }
 
   /**
