@@ -151,7 +151,7 @@ import { takeUntil } from 'rxjs/operators';
 
           @if (isLeader) {
             <div class="trip-settings__invite-form">
-              <h3 class="trip-settings__invite-title">Invitar a alguien</h2>
+              <h3 class="trip-settings__invite-title">Invitar a alguien</h3>
               <form [formGroup]="inviteForm" (ngSubmit)="inviteParticipant()" class="trip-settings__invite-form-inner">
                 <input
                   type="email"

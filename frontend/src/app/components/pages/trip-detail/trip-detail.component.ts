@@ -14,8 +14,8 @@ import { NetworkStatusService } from '../../../core/services/network-status.serv
 import { ToastService } from '../../../core/services/toast.service';
 
 // Vistas de perspectiva
-import { TripMapViewComponent } from '../../../features/trips/pages/trip-detail/components/trip-map-view/trip-map-view.component';
-import { TripGalleryViewComponent } from '../../../features/trips/pages/trip-detail/components/trip-gallery-view/trip-gallery-view.component';
+import { TripMapViewComponent } from './components/trip-map-view/trip-map-view.component';
+import { TripGalleryViewComponent } from './components/trip-gallery-view/trip-gallery-view.component';
 
 interface Activity {
   icon: string;
@@ -111,6 +111,13 @@ export class TripDetailComponent implements OnInit, OnDestroy {
   itineraryDays = signal<ItineraryDay[]>([]);
   documents = signal<DocumentItem[]>([]);
   participants = signal<any[]>([]);
+
+  // Todas las actividades aplanadas para el mapa
+  allActivities = computed(() => {
+    const days = this.itineraryDays();
+    if (!days || days.length === 0) return [];
+    return days.flatMap((d: any) => d.activities || []);
+  });
 
   // Offline status
   isOffline = signal<boolean>(false);

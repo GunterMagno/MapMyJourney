@@ -29,7 +29,7 @@ import { ToastService } from '../../../core/services/toast.service';
         <div class="trip-print__info-grid">
           <div>
             <strong>Fechas:</strong>
-            <span>{{ formatDate(trip()?.startDate) }} - {{ formatDate(trip()?.endDate) }}</span>
+            <span>{{ formatDate(trip()?.startDate || '') }} - {{ formatDate(trip()?.endDate || '') }}</span>
           </div>
           <div>
             <strong>Presupuesto:</strong>
@@ -64,7 +64,7 @@ import { ToastService } from '../../../core/services/toast.service';
                 <td>{{ formatDate(expense.date) }}</td>
                 <td>{{ expense.description }}</td>
                 <td>{{ expense.category }}</td>
-                <td>{{ expense.payer?.name || 'Desconocido' }}</td>
+                <td>{{ expense.paidBy?.name || 'Desconocido' }}</td>
                 <td>€{{ expense.amount | number:'1.2-2' }}</td>
               </tr>
             }

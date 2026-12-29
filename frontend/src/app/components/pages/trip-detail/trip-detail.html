@@ -63,7 +63,7 @@
           href="#{{ persp.id }}"
           class="trip-detail__nav-link"
           [class.trip-detail__nav-link--active]="activePerspective() === persp.id"
-          (click)="switchPerspective(persp.id)"
+          (click)="switchPerspective(persp.id as Perspective)"
           role="menuitem"
           [attr.aria-pressed]="activePerspective() === persp.id">
           {{ persp.label }}
@@ -159,7 +159,7 @@
         <h2 class="trip-detail__section-title">🗺️ Mapa del Viaje</h2>
         <app-trip-map-view
           [trip]="tripData()"
-          [activities]="itineraryDays().flatMap(d => d.activities)">
+          [activities]="allActivities()">
         </app-trip-map-view>
       </section>
 
@@ -223,8 +223,8 @@
                 </header>
                 <p class="trip-detail__expense-description">{{ expense.category }}</p>
                 <footer class="trip-detail__expense-meta">
-                  <span class="trip-detail__expense-payer">{{ expense.paidBy?.name || 'Desconocido' }}</span>
-                  <span class="trip-detail__expense-date">{{ formatDate(expense.expenseDate || expense.date) }}</span>
+                  <span class="trip-detail__expense-payer">{{ expense.payer?.name || 'Desconocido' }}</span>
+                  <span class="trip-detail__expense-date">{{ formatDate(expense.date) }}</span>
                   <button
                     class="trip-detail__expense-delete"
                     (click)="deleteExpense(expense.id)"
