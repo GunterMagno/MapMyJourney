@@ -6,6 +6,7 @@ import { LoadingComponent } from './components/shared/loading/loading';
 import { BackToTopComponent } from './components/shared/back-to-top/back-to-top.component';
 import { NetworkIndicatorComponent } from './components/shared/network-indicator/network-indicator.component';
 import { AuthService } from './services/auth.service';
+import { SyncQueueService } from './core/services/sync-queue.service';
 import { registerPWAUpdates } from './pwa/sw-register';
 
 /**
@@ -22,12 +23,15 @@ import { registerPWAUpdates } from './pwa/sw-register';
 export class AppComponent implements OnInit {
   protected readonly title = signal('frontend');
   private authService = inject(AuthService);
+  private syncQueue = inject(SyncQueueService);
   private platformId = inject(PLATFORM_ID);
 
   ngOnInit(): void {
     // Inicializar PWA (solo en navegador)
     if (isPlatformBrowser(this.platformId)) {
       registerPWAUpdates();
+      // Iniciar escucha de reconexión para sincronizar cola offline
+      this.syncQueue.startOnlineListener();
     }
 
     // Verify token in background (non-blocking)

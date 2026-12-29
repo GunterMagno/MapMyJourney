@@ -9,6 +9,7 @@ export interface StoredDocument extends Document {
 
 /**
  * Repositorio offline para documentos usando IndexedDB.
+ * Soporta caché de blobs (base64) para visualización offline de archivos adjuntos.
  */
 @Injectable({
   providedIn: 'root'
@@ -40,5 +41,27 @@ export class OfflineDocumentRepo {
 
   async deleteDocument(id: string | number): Promise<void> {
     await this.db.delete('documents', id);
+  }
+
+  /** Guarda el contenido binario de un documento (base64) para acceso offline. */
+  async cacheDocumentBlob(docId: string | number, base64Data: string, mimeType: string): Promise<void> {
+    const doc = await this.getDocument(docId);
+    if (doc) {
+      await this.db.put('documents', {
+        ...doc,
+        cachedData: base64Data,
+        cachedMimeType: mimeType,
+        cachedAt: Date.now()
+      } as StoredDocument & { cachedData?: string; cachedMimeType?: string; cachedAt?: number });
+    }
+  }
+
+  /** Obtiene la URL de datos (data URL) para ver un documento offline. */
+  async getDocumentDataUrl(docId: string | number): Promise<string | undefined> {
+    const doc = await this.getDocument(docId);
+    if (doc?.cachedData && doc.cachedMimeType) {
+      return `data:${doc.cachedMimeType};base64,${doc.cachedData}`;
+    }
+    return undefined;
   }
 }
