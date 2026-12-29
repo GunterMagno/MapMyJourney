@@ -1,13 +1,11 @@
-import { EnvironmentInjector, inject, PLATFORM_ID } from '@angular/core';
+import { inject, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { ToastService } from '../core/services/toast.service';
 
 const SW_URL = 'sw-custom.js';
 
-export function registerPWAUpdates() {
-  const toastService = inject(ToastService);
+export function registerPWAUpdates(toastService?: ToastService) {
   const platformId = inject(PLATFORM_ID);
-  const injector = inject(EnvironmentInjector);
 
   if (!isPlatformBrowser(platformId)) return;
 
@@ -55,6 +53,8 @@ export function registerPWAUpdates() {
   window.addEventListener('beforeinstallprompt', (e: any) => {
     e.preventDefault();
     deferredPrompt = e;
-    toastService.info('📱 ¿Instalar MapMyJourney como app?', 5000);
+    if (toastService) {
+      toastService.info('📱 ¿Instalar MapMyJourney como app?', 5000);
+    }
   });
 }
