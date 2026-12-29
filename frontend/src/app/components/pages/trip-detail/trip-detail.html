@@ -63,7 +63,7 @@
           href="#{{ persp.id }}"
           class="trip-detail__nav-link"
           [class.trip-detail__nav-link--active]="activePerspective() === persp.id"
-          (click)="switchPerspective(persp.id as Perspective)"
+          (click)="switchPerspective(persp.id)"
           role="menuitem"
           [attr.aria-pressed]="activePerspective() === persp.id">
           {{ persp.label }}

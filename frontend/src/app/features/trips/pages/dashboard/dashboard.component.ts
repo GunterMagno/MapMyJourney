@@ -5,6 +5,7 @@ import { Subject, forkJoin } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
 import { LoadingSpinnerComponent } from '../../../../components/shared/loading-spinner/loading-spinner';
+import { SkeletonComponent } from '../../../../components/shared/skeleton/skeleton.component';
 import { TripService } from '../../../../services/trip.service';
 import { ExpenseService } from '../../../../core/services/expense.service';
 import { DateFormatService } from '../../../../core/services/date-format.service';
@@ -23,6 +24,7 @@ import { DashboardPollsWidgetComponent } from './widgets/dashboard-polls-widget/
     CommonModule,
     RouterModule,
     LoadingSpinnerComponent,
+    SkeletonComponent,
     DashboardItineraryWidgetComponent,
     DashboardDocumentsWidgetComponent,
     DashboardExpensesWidgetComponent,

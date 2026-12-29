@@ -1,5 +1,5 @@
-import { EnvironmentInjector, inject } from '@angular/core';
-import { isPlatformBrowser, PLATFORM_ID } from '@angular/common';
+import { EnvironmentInjector, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { ToastService } from '../core/services/toast.service';
 
 const SW_URL = 'sw-custom.js';

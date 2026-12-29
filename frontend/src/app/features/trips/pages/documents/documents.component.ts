@@ -67,7 +67,7 @@ export interface DocumentItem {
           <!-- Lista de documentos -->
           <h2 class="documents-section-title">Mis Documentos</h2>
 
-          <div class="documents-list" *ngIf="documents.length > 0; else noDocuments">
+          <div class="documents-list" *ngIf="documents.length > 0">
             <div *ngFor="let doc of documents" class="documents-item">
               <div class="documents-item__info">
                 <span class="documents-item__icon">📄</span>
