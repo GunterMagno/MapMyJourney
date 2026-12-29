@@ -64,7 +64,7 @@ import { ToastService } from '../../../core/services/toast.service';
                 <td>{{ formatDate(expense.date) }}</td>
                 <td>{{ expense.description }}</td>
                 <td>{{ expense.category }}</td>
-                <td>{{ expense.payer?.name || 'Desconocido' }}</td>
+                <td>{{ expense.payerId || 'Desconocido' }}</td>
                 <td>€{{ expense.amount | number:'1.2-2' }}</td>
               </tr>
             }

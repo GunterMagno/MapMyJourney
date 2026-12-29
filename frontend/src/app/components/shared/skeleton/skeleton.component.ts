@@ -24,10 +24,10 @@ import { CommonModule } from '@angular/common';
          [class.skeleton--button]="type === 'button'"
          [class.skeleton--circle]="type === 'circle'"
          [class.skeleton--rect]="type === 'rect'"
-         [style.width.%]="width ? Number(width) : null"
-          [style.width.px]="width && !width.includes('%') ? Number(width) : null"
-          [style.height]="height || (type === 'avatar' ? '48px' : type === 'circle' ? '48px' : '16px')"
-          [style.border-radius]="borderRadius || '4px'">
+         [style.width.%]="width ? toNumber(width) : null"
+         [style.width.px]="width && !width.includes('%') ? toNumber(width) : null"
+         [style.height]="height || (type === 'avatar' ? '48px' : type === 'circle' ? '48px' : '16px')"
+         [style.border-radius]="borderRadius || '4px'">
     </div>
   `,
   styles: [`
@@ -79,4 +79,8 @@ export class SkeletonComponent {
   @Input() width?: string;
   @Input() height?: string;
   @Input() borderRadius?: string;
+
+  toNumber(val: string): number {
+    return Number(val);
+  }
 }

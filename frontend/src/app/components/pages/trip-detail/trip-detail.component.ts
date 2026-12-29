@@ -235,8 +235,8 @@ export class TripDetailComponent implements OnInit, OnDestroy {
   // ACCIONES DE PERSPECTIVA
   // ============================================================================
 
-  switchPerspective(perspective: Perspective): void {
-    this.activePerspective.set(perspective);
+  switchPerspective(perspective: string): void {
+    this.activePerspective.set(perspective as Perspective);
     this.mobileMenuOpen.set(false);
   }
 
