@@ -27,6 +27,6 @@ public class PollDTO {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private List<PollOptionDTO> options;
-    private Long totalVotes;
+    private Integer totalVotes;
     private boolean userHasVoted;
 }

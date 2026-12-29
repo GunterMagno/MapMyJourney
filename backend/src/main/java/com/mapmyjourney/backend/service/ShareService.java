@@ -41,7 +41,7 @@ public class ShareService {
 
         // Verificar que el usuario es miembro del viaje
         boolean isMember = tripMemberRepository.findByTripIdAndUserId(tripId, userId)
-            .map(member -> member.getRole() == TripMemberRole.OWNER || member.getRole() == TripMemberRole.PARTICIPANT)
+            .map(member -> member.getRole() == TripMemberRole.OWNER || member.getRole() == TripMemberRole.VIEWER)
             .orElse(false);
 
         if (!isMember) {
@@ -81,7 +81,7 @@ public class ShareService {
         TripMember member = new TripMember();
         member.setTrip(trip);
         member.setUser(user);
-        member.setRole(TripMemberRole.PARTICIPANT);
+        member.setRole(TripMemberRole.VIEWER);
 
         tripMemberRepository.save(member);
         return trip;

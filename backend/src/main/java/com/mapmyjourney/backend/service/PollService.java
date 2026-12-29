@@ -194,7 +194,7 @@ public class PollService {
             })
             .collect(Collectors.toList());
 
-        Long totalVotes = poll.getVotes().size();
+        Integer totalVotes = poll.getVotes().size();
         boolean userHasVoted = false;
         if (currentUserId != null) {
             userHasVoted = poll.getVotes().stream()
