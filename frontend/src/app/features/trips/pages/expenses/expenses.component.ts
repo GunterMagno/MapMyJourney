@@ -6,6 +6,8 @@ import { Expense, Participant } from '../../../../core/models';
 import { AuthService } from '../../../../services/auth.service';
 import { DateFormatService } from '../../../../core/services/date-format.service';
 import { AddExpenseModalComponent } from './modals/add-expense-modal.component';
+import { ExportService } from '../../../../core/services/export.service';
+import { ToastService } from '../../../../core/services/toast.service';
 
 // Interfaz para un día con fecha
 interface DayWithDate {
@@ -27,6 +29,8 @@ export class ExpensesComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly authService = inject(AuthService);
   private readonly dateFormatService = inject(DateFormatService);
+  private readonly exportService = inject(ExportService);
+  private readonly toastService = inject(ToastService);
 
   // Colores cíclicos para los días
   readonly DAY_COLORS = [
@@ -45,6 +49,7 @@ export class ExpensesComponent implements OnInit {
   currentUserName = signal<string>('');
   preselectedDate = signal<string>('');
   settledPayments = signal<Set<string>>(new Set());
+  isLoading = signal<boolean>(true);
 
   // Computed signals
   expenses = this.expenseStore.expenses;
@@ -58,7 +63,7 @@ export class ExpensesComponent implements OnInit {
   });
 
   /**
-   * Computed: Todos los días del viaje (Similar a Itinerario)
+   * Computed: Todos los días del viaje
    */
   days = computed(() => {
     const trip = this.tripStore.tripDetail();
@@ -69,8 +74,7 @@ export class ExpensesComponent implements OnInit {
     const daysList: DayWithDate[] = [];
     const start = new Date(trip.startDate);
     const end = new Date(trip.endDate);
-    
-    // Asegurarse de que la fecha final sea inclusiva
+
     const adjustedEnd = new Date(end);
     adjustedEnd.setDate(adjustedEnd.getDate() + 1);
 
@@ -91,14 +95,14 @@ export class ExpensesComponent implements OnInit {
    */
   readonly clampSelectedDate = effect(() => {
     const daysList = this.days();
-    
+
     if (daysList.length === 0) {
       return;
     }
 
     const current = this.selectedDate();
     const validDates = daysList.map(d => d.date.toISOString().split('T')[0]);
-    
+
     if (!current || !validDates.includes(current)) {
       const fallback = daysList[0].date.toISOString().split('T')[0];
       this.selectedDate.set(fallback);
@@ -106,7 +110,7 @@ export class ExpensesComponent implements OnInit {
   });
 
   /**
-   * Gastos agregados por categoría (para la sección 1)
+   * Gastos agregados por categoría
    */
   aggregatedExpenses = computed(() => {
     const expensesByCategory = new Map<string, {
@@ -153,18 +157,15 @@ export class ExpensesComponent implements OnInit {
    */
   tripDateRange = computed(() => {
     const trip = this.tripStore.tripDetail();
-    console.log('[tripDateRange] Trip detail:', trip);
-    
+
     if (!trip?.startDate || !trip?.endDate) {
-      console.log('[tripDateRange] No trip or missing dates');
       return [];
     }
 
     const dates: string[] = [];
     const start = new Date(trip.startDate);
     const end = new Date(trip.endDate);
-    
-    // Asegurarse de que la fecha final sea inclusiva
+
     const adjustedEnd = new Date(end);
     adjustedEnd.setDate(adjustedEnd.getDate() + 1);
 
@@ -173,9 +174,7 @@ export class ExpensesComponent implements OnInit {
       dates.push(dateStr);
     }
 
-    const sorted = dates.sort(); // Orden ascendente
-    console.log('[tripDateRange] Generated dates:', sorted);
-    return sorted;
+    return dates.sort();
   });
 
   /**
@@ -184,13 +183,12 @@ export class ExpensesComponent implements OnInit {
   uniqueDates = computed(() => {
     const daysList = this.days();
     const expenseDates = new Set(this.expenses().map(e => e.date));
-    
-    // Combinar fechas del viaje con fechas con gastos
+
     const allDates = new Set(
       daysList.map(d => d.date.toISOString().split('T')[0])
     );
     expenseDates.forEach(date => allDates.add(date));
-    
+
     return Array.from(allDates).sort();
   });
 
@@ -265,7 +263,7 @@ export class ExpensesComponent implements OnInit {
   };
 
   /**
-   * Deudas pendientes (calculado desde los gastos)
+   * Deudas pendientes
    */
   debts = computed(() => {
     const debtsMap = new Map<string, number>();
@@ -286,29 +284,27 @@ export class ExpensesComponent implements OnInit {
 
     return Array.from(debtsMap.entries()).map(([key, amount]) => {
       const [debtorId, creditorId] = key.split('|');
-      
-      // Buscar deudor
+
       let debtorName = 'Desconocido';
       if (debtorId === currentId) {
         debtorName = currentName;
       } else {
         debtorName = participants.find(p => p.id === debtorId)?.name || 'Desconocido';
       }
-      
-      // Buscar acreedor
+
       let creditorName = 'Desconocido';
       if (creditorId === currentId) {
         creditorName = currentName;
       } else {
         creditorName = participants.find(p => p.id === creditorId)?.name || 'Desconocido';
       }
-      
+
       return { debtor: debtorName, creditor: creditorName, amount };
     });
   });
 
   /**
-   * Pagos pendientes (para la sección 4)
+   * Pagos pendientes
    */
   pendingPayments = computed(() => {
     return this.debts()
@@ -322,7 +318,6 @@ export class ExpensesComponent implements OnInit {
   });
 
   ngOnInit(): void {
-    // Obtener usuario actual
     const currentUser = this.authService.getCurrentUser();
     if (currentUser) {
       this.currentUserId.set(currentUser.id);
@@ -333,8 +328,14 @@ export class ExpensesComponent implements OnInit {
       const id = params['id'];
       if (id) {
         this.tripId.set(id);
+        this.isLoading.set(true);
         this.expenseStore.loadExpensesByTrip(id);
         this.tripStore.loadTripDetail(id);
+
+        // Simular loading state por UX (en producción se quitaría y se usaría el loading del store)
+        setTimeout(() => {
+          this.isLoading.set(false);
+        }, 800);
       }
     });
   }
@@ -355,7 +356,7 @@ export class ExpensesComponent implements OnInit {
   }
 
   /**
-   * Seleccionar una fecha (convertir Date a string)
+   * Seleccionar una fecha
    */
   selectDate(dateOrString: Date | string): void {
     let dateStr: string;
@@ -364,7 +365,7 @@ export class ExpensesComponent implements OnInit {
     } else {
       dateStr = dateOrString;
     }
-    
+
     const validDates = this.days().map(d => d.date.toISOString().split('T')[0]);
     if (validDates.includes(dateStr)) {
       this.selectedDate.set(dateStr);
@@ -386,24 +387,24 @@ export class ExpensesComponent implements OnInit {
   }
 
   /**
-   * Normaliza fecha a formato interno DD-MM-YYYY
+   * Normaliza fecha a formato interno
    */
   private normalizeDate(dateStr: string): string {
     return this.dateFormatService.normalizeDate(dateStr);
   }
 
   /**
-   * Eliminar gasto
+   * Eliminar gasto con confirmación y toast
    */
   deleteExpense(expenseId: string): void {
     if (confirm('¿Estás seguro de que deseas eliminar este gasto?')) {
       this.expenseStore.deleteExpense(expenseId).subscribe({
         next: () => {
-          // El store se actualizará automáticamente
+          this.toastService.success('Gasto eliminado correctamente');
         },
         error: (err) => {
           console.error('Error al eliminar gasto:', err);
-          alert('Error al eliminar el gasto');
+          this.toastService.error('Error al eliminar el gasto. Inténtalo de nuevo.');
         }
       });
     }
@@ -480,7 +481,6 @@ export class ExpensesComponent implements OnInit {
    */
   openEditExpenseModal(expense: Expense): void {
     console.log('Editar gasto:', expense);
-    // TODO: Implementar edición de gastos
     this.openAddExpenseModal();
   }
 
@@ -496,16 +496,13 @@ export class ExpensesComponent implements OnInit {
    * Manejador cuando se crea un gasto exitosamente
    */
   onExpenseAdded(expense: any): void {
-    // El gasto ya fue guardado por el store
-    // Solo cerramos el modal (que se cierra automáticamente por el evento close)
+    this.toastService.success('Gasto añadido correctamente');
   }
 
   /**
    * Verificar si un gasto está marcado como pagado
    */
   isExpensePaid(expenseId: string): boolean {
-    // Aquí puedes implementar lógica para verificar si el gasto está pagado
-    // Por ahora retorna false, pero puede ser expandido
     return false;
   }
 
@@ -513,7 +510,6 @@ export class ExpensesComponent implements OnInit {
    * Abrir detalles de un gasto
    */
   openExpenseDetails(expense: Expense): void {
-    // Implementar modal o navegación para ver detalles del gasto
     console.log('Abriendo detalles del gasto:', expense);
   }
 
@@ -524,5 +520,88 @@ export class ExpensesComponent implements OnInit {
     const settled = new Set(this.settledPayments());
     settled.add(paymentId);
     this.settledPayments.set(settled);
+  }
+
+  // ============================================
+  // NUEVAS FUNCIONALIDADES - Exportación e Impresión
+  // ============================================
+
+  /**
+   * Exportar gastos a CSV
+   */
+  exportToCSV(): void {
+    const expensesList = this.expenses();
+    if (!expensesList || expensesList.length === 0) {
+      this.toastService.warning('No hay gastos para exportar');
+      return;
+    }
+
+    const trip = this.tripStore.tripDetail();
+    const filename = trip ? `gastos-${trip.title?.replace(/\s+/g, '_') || 'viaje'}.csv` : 'gastos-viaje.csv';
+
+    this.exportService.exportExpensesToCSV(expensesList, filename);
+    this.toastService.success('Gastos exportados a CSV correctamente');
+  }
+
+  /**
+   * Imprimir resumen de gastos
+   */
+  printExpenses(): void {
+    const trip = this.tripStore.tripDetail();
+    const expensesList = this.expenses();
+
+    if (!expensesList || expensesList.length === 0) {
+      this.toastService.warning('No hay gastos para imprimir');
+      return;
+    }
+
+    // Crear contenedor temporal para imprimir
+    const printContent = document.createElement('div');
+    printContent.id = 'expenses-print';
+    printContent.className = 'print-only';
+    printContent.innerHTML = `
+      <div class="print-header">
+        <h1>Resumen de Gastos</h1>
+        <h2>${trip?.title || 'Viaje'}</h2>
+        <p>${trip?.destination || ''}</p>
+      </div>
+      <div class="print-trip-info">
+        <div>
+          <strong>Presupuesto:</strong> €${this.tripBudget()?.toFixed(2) || '0.00'}
+        </div>
+        <div>
+          <strong>Gastado:</strong> €${this.totalExpenses()?.toFixed(2) || '0.00'}
+        </div>
+        <div>
+          <strong>Restante:</strong> €${this.remainingBudget()?.toFixed(2) || '0.00'}
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Descripción</th>
+            <th>Pagado por</th>
+            <th>Monto (€)</th>
+            <th>Participantes</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${expensesList.map(e => `
+            <tr>
+              <td>${this.formatDateComplete(e.date)}</td>
+              <td>${e.description}</td>
+              <td>${this.getParticipantName(e.payerId)}</td>
+              <td>€${e.amount?.toFixed(2) || '0.00'}</td>
+              <td>${this.getSplitParticipantsText(e.participants || [])}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+
+    document.body.appendChild(printContent);
+    this.exportService.printElement('expenses-print', 'Resumen de Gastos - MapMyJourney');
+    document.body.removeChild(printContent);
   }
 }

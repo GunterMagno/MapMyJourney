@@ -219,29 +219,69 @@
 
   .button-container {
     display: flex;
+    gap: var(--spacing-3);
     justify-content: center;
     width: 100%;
+    flex-wrap: wrap;
 
-    .btn-add-expense-pill {
-      background-color: var(--quinary-color);
-      color: var(--text-inverse);
+    .btn-add-expense-pill,
+    .btn-export-pill,
+    .btn-print-pill {
       border: none;
-      padding: 0.75rem 2.5rem;
+      padding: 0.75rem 2rem;
       border-radius: 50px;
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.3s ease;
-      box-shadow: 0 2px 8px rgba(93, 217, 193, 0.3);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--spacing-2);
 
       &:hover {
-        background-color: var(--quinary-color-hover);
         transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(93, 217, 193, 0.4);
       }
 
       &:active {
         transform: translateY(0);
+      }
+
+      &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+    }
+
+    .btn-add-expense-pill {
+      background-color: var(--quinary-color);
+      color: var(--text-inverse);
+      box-shadow: 0 2px 8px rgba(93, 217, 193, 0.3);
+
+      &:hover {
+        background-color: var(--quinary-color-hover);
+        box-shadow: 0 4px 12px rgba(93, 217, 193, 0.4);
+      }
+    }
+
+    .btn-export-pill {
+      background-color: var(--secondary-color);
+      color: var(--text-inverse);
+      box-shadow: 0 2px 8px rgba(243, 119, 72, 0.3);
+
+      &:hover {
+        background-color: var(--secondary-color-hover);
+        box-shadow: 0 4px 12px rgba(243, 119, 72, 0.4);
+      }
+    }
+
+    .btn-print-pill {
+      background-color: var(--principal-color);
+      color: var(--text-inverse);
+      box-shadow: 0 2px 8px rgba(239, 71, 111, 0.3);
+
+      &:hover {
+        background-color: var(--principal-color-hover);
+        box-shadow: 0 4px 12px rgba(239, 71, 111, 0.4);
       }
     }
   }

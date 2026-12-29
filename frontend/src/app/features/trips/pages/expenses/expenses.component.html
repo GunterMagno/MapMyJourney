@@ -44,13 +44,25 @@
       }
     </div>
 
-    <!-- Botón de acción -->
+    <!-- Botones de acción -->
     <div class="button-container">
       <button 
-        class="btn-add-expense-pill" 
+        class="btn-add-expense-pill btn-primary" 
         (click)="openAddExpenseModal()"
         aria-label="Añadir nuevo gasto">
         S Añadir Gasto
+      </button>
+      <button 
+        class="btn-export-pill btn-secondary" 
+        (click)="exportToCSV()"
+        aria-label="Exportar gastos a CSV">
+        📥 Exportar CSV
+      </button>
+      <button 
+        class="btn-print-pill btn-secondary" 
+        (click)="printExpenses()"
+        aria-label="Imprimir resumen de gastos">
+        🖨️ Imprimir
       </button>
     </div>
   </article>
