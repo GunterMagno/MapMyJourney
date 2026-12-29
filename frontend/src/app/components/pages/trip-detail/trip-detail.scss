@@ -750,6 +750,89 @@
 }
 
 // ============================================================================
+// INDICADOR DE CONEXIÓN
+// ============================================================================
+.trip-detail__connection {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  padding: var(--spacing-2) var(--spacing-4);
+  background-color: var(--hover-bg);
+  border-radius: var(--border-radius-small);
+  font-size: var(--font-size-extra-small);
+  font-weight: var(--font-weight-medium);
+  margin-bottom: var(--spacing-6);
+}
+
+.trip-detail__connection-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--correct-color);
+}
+
+.trip-detail__connection-dot--offline {
+  background-color: var(--principal-color);
+  animation: pulse 2s infinite;
+}
+
+.trip-detail__connection-text {
+  color: var(--text-secondary);
+}
+
+@keyframes pulse {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+// ============================================================================
+// ESQUELETO DE CARGA
+// ============================================================================
+.trip-detail__skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-3);
+  padding: var(--spacing-6);
+}
+
+// ============================================================================
+// BOTÓN VOLVER (SIDEBAR)
+// ============================================================================
+.trip-detail__sidebar-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-2);
+  background: none;
+  border: none;
+  color: var(--principal-color);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  padding: var(--spacing-2) 0;
+  font-size: var(--font-size-small);
+  transition: all var(--transition-fast);
+
+  &:hover {
+    color: var(--principal-color-hover);
+    text-decoration: underline;
+  }
+}
+
+// ============================================================================
+// BADGE OFFLINE
+// ============================================================================
+.trip-detail__offline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-1);
+  font-size: var(--font-size-extra-small);
+  padding: var(--spacing-1) var(--spacing-3);
+  background: var(--quaternary-color-disabled);
+  color: var(--quaternary-color);
+  border-radius: var(--border-radius-full);
+}
+
+// ============================================================================
 // DARK MODE
 // ============================================================================
 .dark-mode {

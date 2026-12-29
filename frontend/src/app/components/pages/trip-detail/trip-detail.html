@@ -1,322 +1,253 @@
-<!-- Trip Detail Page - Complex Layout with Sidebar -->
+<!-- Skip to content -->
+<a href="#main-content" class="skip-to-content">Saltar al contenido principal</a>
+
 <app-header></app-header>
 
-<section class="trip-detail">
-  <!-- Mobile Menu Toggle Button -->
-  <button 
+<section class="trip-detail" id="main-content" tabindex="-1" aria-label="Detalle del viaje">
+  <!-- Mobile Menu Toggle -->
+  <button
     class="trip-detail__mobile-menu-toggle"
     (click)="toggleMobileMenu()"
-    [attr.aria-expanded]="mobileMenuOpen"
-    aria-label="Abrir menú de navegación">
-    <span></span>
-    <span></span>
-    <span></span>
+    [attr.aria-expanded]="mobileMenuOpen()"
+    aria-label="Abrir menú de navegación"
+    type="button">
+    <span></span><span></span><span></span>
   </button>
 
-  <!-- Overlay para cerrar menú en móvil -->
-  <article 
-    *ngIf="mobileMenuOpen"
+  <!-- Overlay -->
+  <article
+    *ngIf="mobileMenuOpen()"
     class="trip-detail__overlay"
     (click)="toggleMobileMenu()"
     role="presentation">
   </article>
 
-  <!-- Sidebar Navigation -->
-  <aside 
+  <!-- Sidebar -->
+  <aside
     class="trip-detail__sidebar"
-    [class.trip-detail__sidebar--open]="mobileMenuOpen"
+    [class.trip-detail__sidebar--open]="mobileMenuOpen()"
     role="navigation"
     aria-label="Navegación principal">
-    
+
     <header class="trip-detail__sidebar-header">
-      <h2 class="trip-detail__sidebar-title">{{ tripName() }}</h2>
-      <button 
+      <button
+        class="trip-detail__sidebar-back"
+        (click)="goBack()"
+        aria-label="Volver a mis viajes"
+        type="button">
+        ← Volver
+      </button>
+      <h2 class="trip-detail__sidebar-title">
+        @if (tripData()) { {{ tripData()?.title }} } @else { {{ 'Cargando...' }} }
+      </h2>
+      <button
         class="trip-detail__sidebar-close"
         (click)="toggleMobileMenu()"
-        aria-label="Cerrar menú">
+        aria-label="Cerrar menú"
+        type="button">
         ✕
       </button>
     </header>
 
-    <nav class="trip-detail__nav" role="navigation" aria-label="Secciones del viaje">
-      <a 
-        href="#itinerary"
-        class="trip-detail__nav-link"
-        [class.trip-detail__nav-link--active]="activeSection === 'itinerary'"
-        (click)="switchSection('itinerary')"
-        role="menuitem">
-        📅 Itinerario
-      </a>
-      <a 
-        href="#voting"
-        class="trip-detail__nav-link"
-        [class.trip-detail__nav-link--active]="activeSection === 'voting'"
-        (click)="switchSection('voting')"
-        role="menuitem">
-        🗳️ Votaciones
-      </a>
-      <a 
-        href="#documents"
-        class="trip-detail__nav-link"
-        [class.trip-detail__nav-link--active]="activeSection === 'documents'"
-        (click)="switchSection('documents')"
-        role="menuitem">
-        📄 Documentos
-      </a>
-      <a 
-        href="#expenses"
-        class="trip-detail__nav-link"
-        [class.trip-detail__nav-link--active]="activeSection === 'expenses'"
-        (click)="switchSection('expenses')"
-        role="menuitem">
-        💰 Gastos
-      </a>
+    <!-- Indicador de conexión -->
+    <div class="trip-detail__connection">
+      <span class="trip-detail__connection-dot" [class.trip-detail__connection-dot--offline]="isOffline()"></span>
+      <span class="trip-detail__connection-text">
+        {{ isOffline() ? 'Sin conexión - Modo offline' : 'Conectado' }}
+      </span>
+    </div>
+
+    <nav class="trip-detail__nav" role="navigation" aria-label="Perspectivas del viaje">
+      @for (persp of perspectives; track persp) {
+        <a
+          href="#{{ persp.id }}"
+          class="trip-detail__nav-link"
+          [class.trip-detail__nav-link--active]="activePerspective() === persp.id"
+          (click)="switchPerspective(persp.id)"
+          role="menuitem"
+          [attr.aria-pressed]="activePerspective() === persp.id">
+          {{ persp.label }}
+        </a>
+      }
     </nav>
 
-    <!-- Trip Info Card -->
-    <article class="trip-detail__info-card">
-      <h3>Información del Viaje</h3>
-      <dl class="trip-detail__info-list">
-        <dt>Fechas</dt>
-        <dd>{{ formatTripDateRange() }}</dd>
-        
-        <dt>Ubicación</dt>
-        <dd>{{ tripLocation() }}</dd>
-        
-        <dt>Participantes</dt>
-        <dd>{{ participantsCount() }}</dd>
-      </dl>
-    </article>
+    <!-- Info del viaje -->
+    @if (tripData()) {
+      <article class="trip-detail__info-card">
+        <h3>Información del Viaje</h3>
+        <dl class="trip-detail__info-list">
+          <dt>Fechas</dt>
+          <dd>{{ formatTripDateRange() }}</dd>
+          <dt>Destino</dt>
+          <dd>{{ tripData()?.destination }}</dd>
+          <dt>Presupuesto</dt>
+          <dd>€{{ (tripData()?.budget || 0) | number:'1.2-2' }}</dd>
+          <dt>Participantes</dt>
+          <dd>{{ participants().length }}</dd>
+          @if (hasOfflineData()) {
+            <dt>Estado</dt>
+            <dd class="trip-detail__offline-badge">📱 Disponible offline</dd>
+          }
+        </dl>
+      </article>
 
-    <!-- Participants List -->
-    <article class="trip-detail__participants">
-      <h3>Participantes</h3>
-      <ul class="trip-detail__participants-list">
-        @for (participant of participants(); track participant.id) {
-          <li class="trip-detail__participant">
-            <span class="trip-detail__participant-avatar">{{ getInitials(participant.name) }}</span>
-            <span class="trip-detail__participant-name">{{ participant.name }}</span>
-          </li>
-        }
-      </ul>
-    </article>
+      <!-- Participantes -->
+      <article class="trip-detail__participants">
+        <h3>Participantes</h3>
+        <ul class="trip-detail__participants-list">
+          @for (p of participants(); track p.id) {
+            <li class="trip-detail__participant">
+              <span class="trip-detail__participant-avatar">{{ getInitials(p.name) }}</span>
+              <span class="trip-detail__participant-name">{{ p.name }}</span>
+            </li>
+          }
+        </ul>
+      </article>
+    }
   </aside>
 
   <!-- Main Content -->
   <main class="trip-detail__main" role="main">
-    
-    <!-- Itinerary Section -->
-    <section 
-      id="itinerary"
-      class="trip-detail__section"
-      *ngIf="activeSection === 'itinerary'">
-      <h2 class="trip-detail__section-title">Itinerario</h2>
-      
-      <article class="trip-detail__timeline">
-        <article 
-          class="trip-detail__timeline-item"
-          *ngFor="let day of itineraryDays; let i = index">
-          <header class="trip-detail__timeline-date">
-            <span class="trip-detail__timeline-day">Día {{ i + 1 }}</span>
-            <span class="trip-detail__timeline-date-text">{{ formatDate(day.date) }}</span>
-          </header>
-          
-          <article class="trip-detail__timeline-content">
-            <h3 class="trip-detail__timeline-title">{{ day.title }}</h3>
-            <p class="trip-detail__timeline-description">{{ day.description }}</p>
-            
-            <section class="trip-detail__activities">
-              <article 
-                class="trip-detail__activity"
-                *ngFor="let activity of day.activities">
-                <span class="trip-detail__activity-icon">{{ activity.icon }}</span>
-                <div>
-                  <h4 class="trip-detail__activity-title">{{ activity.title }}</h4>
-                  <p class="trip-detail__activity-details">{{ activity.time }} • {{ activity.location }}</p>
-                </div>
-              </article>
-            </section>
-          </article>
-        </article>
-      </article>
-    </section>
+    <!-- Loading skeleton -->
+    <div class="trip-detail__skeleton" *ngIf="!tripData()">
+      <app-skeleton type="rect" width="100%" height="80px"></app-skeleton>
+      <app-skeleton type="text" width="60%"></app-skeleton>
+      <app-skeleton type="text" width="40%"></app-skeleton>
+    </div>
 
-    <!-- Voting Section -->
-    <section 
-      id="voting"
-      class="trip-detail__section"
-      *ngIf="activeSection === 'voting'">
-      <h2 class="trip-detail__section-title">Votaciones</h2>
-      
-      <section class="trip-detail__voting-grid">
-        <article 
-          class="trip-detail__voting-card"
-          *ngFor="let proposal of proposals">
-          <h3 class="trip-detail__voting-title">{{ proposal.title }}</h3>
-          <p class="trip-detail__voting-description">{{ proposal.description }}</p>
-          
-          <section class="trip-detail__voting-options">
-            <button 
-              *ngFor="let option of proposal.options"
-              class="trip-detail__voting-option"
-              [class.trip-detail__voting-option--selected]="option.userVoted"
-              [attr.aria-pressed]="option.userVoted">
-              <span class="trip-detail__voting-option-label">{{ option.label }}</span>
-              <span class="trip-detail__voting-option-count">{{ option.votes }} votos</span>
-              <div class="trip-detail__voting-option-bar">
-                <div 
-                  class="trip-detail__voting-option-fill"
-                  [style.width.%]="(option.votes / proposal.totalVotes) * 100">
-                </div>
-              </div>
-            </button>
-          </section>
-        </article>
-      </section>
-    </section>
-
-    <!-- Documents Section -->
-    <section 
-      id="documents"
-      class="trip-detail__section"
-      *ngIf="activeSection === 'documents'">
-      <h2 class="trip-detail__section-title">Documentos</h2>
-      
-      <section class="trip-detail__documents-list">
-        <article 
-          class="trip-detail__document-item"
-          *ngFor="let doc of documents">
-          <span class="trip-detail__document-icon">{{ getDocumentIcon(doc.type) }}</span>
-          <article class="trip-detail__document-info">
-            <h3 class="trip-detail__document-name">{{ doc.name }}</h3>
-            <p class="trip-detail__document-meta">{{ doc.uploadedBy }} • {{ formatDate(doc.date) }}</p>
-          </article>
-          <button 
-            class="trip-detail__document-download"
-            (click)="downloadDocument(doc.id)"
-            aria-label="Descargar {{ doc.name }}">
-            📥
-          </button>
-        </article>
-      </section>
-    </section>
-
-    <!-- Expenses Section -->
-    <section 
-      id="expenses"
-      class="trip-detail__section"
-      *ngIf="activeSection === 'expenses'">
-      <h2 class="trip-detail__section-title">Gastos</h2>
-      
-      <!-- ERROR STATE -->
-      @if (expenseError()) {
-        <article class="trip-detail__error" role="alert">
-          <p>{{ expenseError() }}</p>
-          <button (click)="expenseStore.loadExpensesByTrip(tripId)">
-            Reintentar
-          </button>
-        </article>
-      }
-
-      <!-- EXPENSE SUMMARY (con computed signals automáticos) -->
-      <header class="trip-detail__expense-summary">
-        <!-- ✅ totalBudgetUsed es un computed signal que se actualiza automáticamente -->
-        <article class="trip-detail__expense-stat">
-          <span class="trip-detail__expense-stat-label">Gasto Total</span>
-          <span class="trip-detail__expense-stat-value">€{{ totalBudgetUsed() | number: '1.2-2' }}</span>
-        </article>
-        
-        <!-- ✅ averageExpense se recalcula cuando cambian expenses -->
-        <article class="trip-detail__expense-stat">
-          <span class="trip-detail__expense-stat-label">Promedio por Persona</span>
-          <span class="trip-detail__expense-stat-value">€{{ averageExpense() | number: '1.2-2' }}</span>
-        </article>
-
-        <!-- ✅ Gasto más alto -->
-        <article class="trip-detail__expense-stat">
-          <span class="trip-detail__expense-stat-label">Gasto Máximo</span>
-          <span class="trip-detail__expense-stat-value">€{{ maxExpense() | number: '1.2-2' }}</span>
-        </article>
-      </header>
-
-      <!-- DESGLOSE POR CATEGORÍA (computed signal) -->
-      @if (expensesByCategory() && (expensesByCategory() | keyvalue).length > 0) {
-        <section class="trip-detail__expense-breakdown">
-          <h3>Gastos por Categoría</h3>
-          <ul class="trip-detail__breakdown-list">
-            @for (item of (expensesByCategory() | keyvalue); track item.key) {
-              <li class="trip-detail__breakdown-item">
-                <span class="trip-detail__breakdown-category">{{ item.key }}</span>
-                <output class="trip-detail__breakdown-amount">€{{ item.value | number: '1.2-2' }}</output>
-              </li>
-            }
-          </ul>
-        </section>
-      }
-
-      <!-- LOADING STATE -->
-      @if (expenseLoading()) {
-        <section class="trip-detail__loading" role="status" aria-label="Cargando gastos">
-          <progress value="50" max="100"></progress>
-          <p>Cargando gastos...</p>
-        </section>
-      }
-
-      <!-- EMPTY STATE -->
-      @if (expenses().length === 0 && !expenseLoading()) {
-        <article class="trip-detail__empty">
-          <p>Sin gastos registrados aún</p>
-        </article>
-      }
-
-      <!-- EXPENSES LIST (CON INFINITE SCROLL) -->
-      @if (expenses().length > 0) {
-        <section class="trip-detail__expenses-list">
-          <!-- ✅ @for con track para preservar DOM -->
-          @for (expense of expenses(); track trackExpenseById(expense)) {
-            <article class="trip-detail__expense-card">
-              <header class="trip-detail__expense-header">
-                <h3 class="trip-detail__expense-title">{{ expense.category }}</h3>
-                <span class="trip-detail__expense-amount">€{{ expense.amount | number: '1.2-2' }}</span>
+    @if (tripData()) {
+      <!-- Timeline View -->
+      <section
+        id="timeline"
+        class="trip-detail__section"
+        [class.trip-detail__section--active]="activePerspective() === 'timeline'"
+        *ngIf="activePerspective() === 'timeline'">
+        <h2 class="trip-detail__section-title">📅 Itinerario</h2>
+        <article class="trip-detail__timeline">
+          @for (day of itineraryDays(); let i = $index; track day.date) {
+            <article class="trip-detail__timeline-item">
+              <header class="trip-detail__timeline-date">
+                <span class="trip-detail__timeline-day">Día {{ i + 1 }}</span>
+                <span class="trip-detail__timeline-date-text">{{ formatDate(day.date) }}</span>
               </header>
-              
-              <p class="trip-detail__expense-description">{{ expense.description }}</p>
-              
-              <footer class="trip-detail__expense-meta">
-                <span class="trip-detail__expense-payer">{{ expense.payer.name }}</span>
-                <span class="trip-detail__expense-date">{{ formatDate(expense.date) }}</span>
-                <button 
-                  class="trip-detail__expense-delete"
-                  (click)="deleteExpense(expense.id)"
-                  aria-label="Eliminar gasto">
-                  🗑️
-                </button>
-              </footer>
+              <article class="trip-detail__timeline-content">
+                <h3 class="trip-detail__timeline-title">{{ day.title }}</h3>
+                <p class="trip-detail__timeline-description">{{ day.description }}</p>
+                <section class="trip-detail__activities">
+                  @for (activity of day.activities; track activity.title) {
+                    <article class="trip-detail__activity">
+                      <span class="trip-detail__activity-icon">{{ activity.icon }}</span>
+                      <div>
+                        <h4 class="trip-detail__activity-title">{{ activity.title }}</h4>
+                        <p class="trip-detail__activity-details">{{ activity.time }} • {{ activity.location }}</p>
+                      </div>
+                    </article>
+                  }
+                </section>
+              </article>
             </article>
           }
-        </section>
+        </article>
+      </section>
 
-        <!-- ✅ INFINITE SCROLL SENTINEL -->
-        <span 
-          #expenseScrollAnchor
-          role="status"
-          aria-live="polite"
-          aria-label="Cargando más gastos">
-        </span>
+      <!-- Map View -->
+      <section
+        id="map"
+        class="trip-detail__section"
+        [class.trip-detail__section--active]="activePerspective() === 'map'"
+        *ngIf="activePerspective() === 'map'">
+        <h2 class="trip-detail__section-title">🗺️ Mapa del Viaje</h2>
+        <app-trip-map-view
+          [trip]="tripData()"
+          [activities]="itineraryDays().flatMap(d => d.activities)">
+        </app-trip-map-view>
+      </section>
 
-        <!-- FIN DE DATOS -->
-        @if (!expenseStore.hasMore() && !expenseLoading()) {
-          <output class="trip-detail__end-message">
-            Has visto todos los gastos de este viaje
-          </output>
+      <!-- Gallery View -->
+      <section
+        id="gallery"
+        class="trip-detail__section"
+        [class.trip-detail__section--active]="activePerspective() === 'gallery'"
+        *ngIf="activePerspective() === 'gallery'">
+        <h2 class="trip-detail__section-title">🖼️ Galería de Documentos</h2>
+        <app-trip-gallery-view [documents]="documents()"></app-trip-gallery-view>
+      </section>
+
+      <!-- Documents View -->
+      <section
+        id="documents"
+        class="trip-detail__section"
+        [class.trip-detail__section--active]="activePerspective() === 'documents'"
+        *ngIf="activePerspective() === 'documents'">
+        <h2 class="trip-detail__section-title">📄 Documentos</h2>
+        <app-trip-gallery-view [documents]="documents()"></app-trip-gallery-view>
+      </section>
+
+      <!-- Expenses View -->
+      <section
+        id="expenses"
+        class="trip-detail__section"
+        [class.trip-detail__section--active]="activePerspective() === 'expenses'"
+        *ngIf="activePerspective() === 'expenses'">
+        <h2 class="trip-detail__section-title">💰 Gastos</h2>
+
+        @if (expenseError()) {
+          <article class="trip-detail__error" role="alert">
+            <p>{{ expenseError() }}</p>
+            <button (click)="expenseStore.loadExpensesByTrip(tripId())" type="button">Reintentar</button>
+          </article>
         }
 
-        <!-- CONTADOR DE GASTOS -->
-        <output class="trip-detail__expense-counter">
-          Total: {{ expenseTotalTrips() }} gasto<span *ngIf="expenseTotalTrips() !== 1">s</span>
-        </output>
-      }
-    </section>
+        <header class="trip-detail__expense-summary">
+          <article class="trip-detail__expense-stat">
+            <span class="trip-detail__expense-stat-label">Gasto Total</span>
+            <span class="trip-detail__expense-stat-value">€{{ totalBudgetUsed() | number:'1.2-2' }}</span>
+          </article>
+          <article class="trip-detail__expense-stat">
+            <span class="trip-detail__expense-stat-label">Promedio por Persona</span>
+            <span class="trip-detail__expense-stat-value">€{{ averageExpense() | number:'1.2-2' }}</span>
+          </article>
+          <article class="trip-detail__expense-stat">
+            <span class="trip-detail__expense-stat-label">Gasto Máximo</span>
+            <span class="trip-detail__expense-stat-value">€{{ maxExpense() | number:'1.2-2' }}</span>
+          </article>
+        </header>
+
+        @if (expenses().length > 0) {
+          <section class="trip-detail__expenses-list">
+            @for (expense of expenses(); track trackExpenseById(expense)) {
+              <article class="trip-detail__expense-card">
+                <header class="trip-detail__expense-header">
+                  <h3 class="trip-detail__expense-title">{{ expense.description }}</h3>
+                  <span class="trip-detail__expense-amount">€{{ expense.amount | number:'1.2-2' }}</span>
+                </header>
+                <p class="trip-detail__expense-description">{{ expense.category }}</p>
+                <footer class="trip-detail__expense-meta">
+                  <span class="trip-detail__expense-payer">{{ expense.paidBy?.name || 'Desconocido' }}</span>
+                  <span class="trip-detail__expense-date">{{ formatDate(expense.expenseDate || expense.date) }}</span>
+                  <button
+                    class="trip-detail__expense-delete"
+                    (click)="deleteExpense(expense.id)"
+                    aria-label="Eliminar gasto"
+                    type="button">🗑️</button>
+                </footer>
+              </article>
+            }
+          </section>
+        } @else if (!expenseLoading()) {
+          <article class="trip-detail__empty">
+            <p>Sin gastos registrados aún</p>
+          </article>
+        }
+
+        @if (expenseLoading()) {
+          <section class="trip-detail__loading" role="status" aria-label="Cargando gastos">
+            <progress value="50" max="100"></progress>
+            <p>Cargando gastos...</p>
+          </section>
+        }
+      </section>
+    }
   </main>
 </section>
 

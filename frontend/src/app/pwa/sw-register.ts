@@ -1,39 +1,56 @@
 import { EnvironmentInjector, inject } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { PLATFORM_ID } from '@angular/core';
-import { SwUpdate, VersionEvent } from '@angular/service-worker';
-import { filter, map } from 'rxjs';
+import { isPlatformBrowser, PLATFORM_ID } from '@angular/core';
 import { ToastService } from '../core/services/toast.service';
 
+const SW_URL = 'sw-custom.js';
+
 export function registerPWAUpdates() {
-  const swUpdate = inject(SwUpdate);
   const toastService = inject(ToastService);
   const platformId = inject(PLATFORM_ID);
   const injector = inject(EnvironmentInjector);
 
   if (!isPlatformBrowser(platformId)) return;
 
+  // Registrar service worker personalizado
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker
+      .register(SW_URL, { scope: '/' })
+      .then((registration) => {
+        console.log('✅ Service Worker registrado:', registration.scope);
+
+        // Escuchar actualizaciones del SW
+        registration.addEventListener('updatefound', () => {
+          const installingWorker = registration.installing;
+          if (!installingWorker) return;
+
+          installingWorker.addEventListener('statechange', () => {
+            if (installingWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              // Nueva versión disponible
+              const shouldReload = confirm(
+                'Nueva versión de MapMyJourney disponible.\n\n¿Actualizar ahora?'
+              );
+              if (shouldReload) {
+                window.location.reload();
+              }
+            }
+          });
+        });
+      })
+      .catch((err) => {
+        console.warn('⚠️ No se pudo registrar Service Worker:', err);
+      });
+  }
+
   // Verificar actualizaciones cada 6 horas
   setInterval(() => {
-    swUpdate.checkForUpdate().catch(err => {
-      console.warn('No se pudo verificar actualizaciones PWA:', err);
-    });
-  }, 6 * 60 * 60 * 1000);
-
-  // Notificar cuando hay una actualización disponible
-  swUpdate.versionUpdates.pipe(
-    filter((evt): evt is VersionEvent & { type: 'VERSION_READY' } => evt.type === 'VERSION_READY'),
-    map(evt => `Nueva versión disponible: ${evt.latestVersion.hash.slice(0, 8)}`)
-  ).subscribe((version) => {
-    const shouldReload = confirm(`${version}\n\n¿Actualizar ahora?`);
-    if (shouldReload) {
-      swUpdate.activateUpdate().then(() => {
-        window.location.reload();
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistration().then((reg) => {
+        if (reg) reg.update();
       });
     }
-  });
+  }, 6 * 60 * 60 * 1000);
 
-  // Manejar instalación de PWA
+  // Manejar instalación de PWA (beforeinstallprompt)
   let deferredPrompt: any = null;
   window.addEventListener('beforeinstallprompt', (e: any) => {
     e.preventDefault();
