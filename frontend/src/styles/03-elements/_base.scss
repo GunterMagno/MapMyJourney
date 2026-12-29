@@ -167,6 +167,38 @@ small {
 }
 
 /* ============================================
+   REDUCED MOTION - Respeto a preferencias de usuario
+   ============================================ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .skeleton {
+    animation: none !important;
+    opacity: 0.4 !important;
+  }
+
+  .toast {
+    animation: none !important;
+    opacity: 1 !important;
+  }
+
+  .back-to-top {
+    transition: none !important;
+  }
+
+  .network-indicator {
+    animation: none !important;
+  }
+}
+
+/* ============================================
    ESTILOS DE IMPRESIÓN - Itinerarios y gastos
    ============================================ */
 @media print {

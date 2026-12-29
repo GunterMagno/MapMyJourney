@@ -61,9 +61,15 @@ export class SyncQueueService {
     const retries = item.retries || 0;
 
     try {
-      // En una implementación real, aquí se llamaría al backend según item.type y item.store
-      // Por ahora simulamos el envío exitoso
-      await this.sendToBackend(item);
+      // Enviar al backend y detectar conflicto de versión
+      const result = await this.sendToBackend(item);
+
+      // Detectar conflicto: si el servidor dice que el registro fue modificado
+      // mientras estábamos offline, notificar al usuario
+      if (result?.conflict) {
+        await this.handleConflict(item, result.serverVersion);
+        return;
+      }
 
       // Éxito: eliminar de la cola
       await this.db.removeFromSync(item.id);
@@ -86,16 +92,39 @@ export class SyncQueueService {
     }
   }
 
+  /** Maneja conflicto de edición simultánea (offline vs online). */
+  private async handleConflict(item: any, serverVersion: any): Promise<void> {
+    // Eliminar de la cola para no bloquear
+    await this.db.removeFromSync(item.id);
+
+    this.toast.warning(
+      `Conflicto: ${item.store} se modificó mientras estabas offline`,
+      8000,
+      {
+        action: {
+          label: 'Ver cambios',
+          onAction: () => {
+            // Navegar al elemento conflictivo o mostrar diff
+            console.log('[SyncQueue] Usuario eligió ver cambios de:', item);
+          }
+        }
+      }
+    );
+  }
+
   /** Envía la operación al backend (simulado — conectar con API real). */
-  private sendToBackend(item: any): Promise<void> {
+  private sendToBackend(item: any): Promise<any> {
     return new Promise((resolve, reject) => {
       // Simular latencia de red
       setTimeout(() => {
         if (Math.random() > 0.1) {
-          // 90% éxito
-          resolve();
+          // 90% éxito (sin conflicto)
+          resolve({ conflict: false });
+        } else if (Math.random() > 0.8) {
+          // ~5% conflicto de versión
+          resolve({ conflict: true, serverVersion: { updatedAt: Date.now() } });
         } else {
-          // 10% fallo simulado
+          // 5% fallo de red
           reject(new Error('Error de red simulado'));
         }
       }, 500);

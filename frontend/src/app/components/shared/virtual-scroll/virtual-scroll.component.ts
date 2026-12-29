@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject, signal, computed, effect, AfterViewInit, OnDestroy, ElementRef, ViewChild } from '@angular/core';
+import { Component, Input, Output, EventEmitter, inject, signal, computed, effect, AfterViewInit, OnDestroy, ElementRef, ViewChild, ContentChild, TemplateRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 /**
@@ -13,7 +13,9 @@ import { CommonModule } from '@angular/common';
  *
  * @example
  * <app-virtual-scroll [items]="expenses" [itemHeight]="120" [buffer]="5">
- *   <ng-template let-item>{{ item.description }}</ng-template>
+ *   <ng-template let-item let-i="index">
+ *     <div>{{ item.description }} - €{{ item.amount }}</div>
+ *   </ng-template>
  * </app-virtual-scroll>
  */
 @Component({
@@ -28,21 +30,17 @@ import { CommonModule } from '@angular/common';
       (scroll)="onScroll($event)"
       role="list"
       aria-label="Lista con desplazamiento virtual">
-      <div
-        class="virtual-scroll__spacer-start"
-        [style.height.px]="startSpacerHeight()"></div>
+      <div class="virtual-scroll__spacer-start" [style.height.px]="startSpacerHeight()"></div>
 
       <div class="virtual-scroll__items">
         @for (item of visibleItems(); track trackBy(index, item)) {
-          <div class="virtual-scroll__item">
-            <ng-container *ngTemplateOutlet="itemTemplate; context: { $implicit: item, index: startIndex() + index }"></ng-container>
+          <div class="virtual-scroll__item" [style.top.px]="itemTop(index)">
+            <ng-container *ngTemplateOutlet="itemTemplate; context: { $implicit: item, index: startClamped() + index }"></ng-container>
           </div>
         }
       </div>
 
-      <div
-        class="virtual-scroll__spacer-end"
-        [style.height.px]="endSpacerHeight()"></div>
+      <div class="virtual-scroll__spacer-end" [style.height.px]="endSpacerHeight()"></div>
     </div>
   `,
   styles: [`
@@ -78,14 +76,13 @@ import { CommonModule } from '@angular/common';
 export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
   @Input() items: any[] = [];
   @Input() itemHeight = 100;
-  @Input() buffer = 5; // elementos extra arriba/abajo del viewport
-  @Input() trackBy: (index: number, item: any) => any = (index, item) => index;
+  @Input() buffer = 5;
 
   @Output() scrolledToEnd = new EventEmitter<void>();
 
+  @ContentChild(TemplateRef) itemTemplate?: TemplateRef<any>;
   @ViewChild('viewport', { static: true }) viewport?: ElementRef<HTMLElement>;
 
-  private itemTemplate: any = null;
   private scrollListener?: () => void;
   private resizeObserver?: ResizeObserver;
 
@@ -105,7 +102,6 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
 
   constructor() {
     effect(() => {
-      // Recalcular cuando cambien los ítems o el alto del viewport
       if (this.viewport() && this.items().length > 0) {
         this.adjustScrollPosition();
       }
@@ -125,17 +121,12 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
     this.resizeObserver?.disconnect();
   }
 
-  /**
-   * Permite inyectar el template del ítem desde el padre.
-   * Angular lo asigna desde fuera mediante @ContentChild o similar.
-   * Aquí se usa un setter simple para compatibilidad.
-   */
-  set itemTpl(tpl: any) {
-    this.itemTemplate = tpl;
+  itemTop(index: number): number {
+    return (this.startClamped() + index) * this.itemHeight;
   }
 
-  get itemTemplate(): any {
-    return this.itemTemplate;
+  trackBy(index: number, item: any): any {
+    return item?.id ?? index;
   }
 
   private setupScrollListener(): void {
@@ -164,7 +155,6 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
   }
 
   private adjustScrollPosition(): void {
-    // Ajustar scroll si el contenido se redujo
     if (this.viewport && this.scrollTop() > this.viewport.nativeElement.scrollHeight - this.viewportHeight()) {
       this.viewport.nativeElement.scrollTop = Math.max(0, this.viewport.nativeElement.scrollHeight - this.viewportHeight());
     }
