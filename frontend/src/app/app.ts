@@ -3,6 +3,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { ToastComponent } from './components/shared/toast/toast';
 import { LoadingComponent } from './components/shared/loading/loading';
+import { BackToTopComponent } from './components/shared/back-to-top/back-to-top.component';
 import { AuthService } from './services/auth.service';
 import { registerPWAUpdates } from './pwa/sw-register';
 
@@ -13,7 +14,7 @@ import { registerPWAUpdates } from './pwa/sw-register';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, ToastComponent, LoadingComponent],
+  imports: [RouterOutlet, ToastComponent, LoadingComponent, BackToTopComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
