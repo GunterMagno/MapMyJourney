@@ -4,6 +4,7 @@ import { RouterOutlet } from '@angular/router';
 import { ToastComponent } from './components/shared/toast/toast';
 import { LoadingComponent } from './components/shared/loading/loading';
 import { BackToTopComponent } from './components/shared/back-to-top/back-to-top.component';
+import { NetworkIndicatorComponent } from './components/shared/network-indicator/network-indicator.component';
 import { AuthService } from './services/auth.service';
 import { registerPWAUpdates } from './pwa/sw-register';
 
@@ -14,7 +15,7 @@ import { registerPWAUpdates } from './pwa/sw-register';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, ToastComponent, LoadingComponent, BackToTopComponent],
+  imports: [RouterOutlet, ToastComponent, LoadingComponent, BackToTopComponent, NetworkIndicatorComponent],
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
