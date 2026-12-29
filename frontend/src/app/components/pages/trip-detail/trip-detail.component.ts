@@ -253,7 +253,7 @@ export class TripDetailComponent implements OnInit, OnDestroy {
   }
 
   formatTripDateRange(): string {
-    const trip = this.currentTrip();
+    const trip = this.tripData();
     if (!trip?.startDate || !trip?.endDate) return '';
     return `${this.formatDate(trip.startDate)} - ${this.formatDate(trip.endDate)}`;
   }
