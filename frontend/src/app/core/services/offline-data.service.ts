@@ -1,7 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, from, of, forkJoin } from 'rxjs';
 import { switchMap, catchError, map, tap } from 'rxjs/operators';
-import { Trip, TripDetail, ExpenseWithDetails, Document } from '../models';
+import { Trip, TripDetail, ExpenseWithDetails } from '../models';
 import { OfflineTripRepo } from './offline-trip-repo.service';
 import { OfflineExpenseRepo } from './offline-expense-repo.service';
 import { OfflineDocumentRepo } from './offline-document-repo.service';
@@ -90,14 +90,14 @@ export class OfflineDataService {
   // ============================================================================
 
   /** Obtener documentos de un viaje desde cache offline. */
-  getDocumentsByTrip(tripId: string | number): Observable<Document[]> {
+  getDocumentsByTrip(tripId: string | number): Observable<any[]> {
     return from(this.documentRepo.getDocumentsByTrip(tripId)).pipe(
       catchError(() => of([]))
     );
   }
 
   /** Guardar documento localmente. */
-  saveDocument(doc: Document): Observable<void> {
+  saveDocument(doc: any): Observable<void> {
     return from(this.documentRepo.saveDocument(doc)).pipe(
       tap(() => this.toast.success('Documento guardado localmente', 2000)),
       catchError(err => {

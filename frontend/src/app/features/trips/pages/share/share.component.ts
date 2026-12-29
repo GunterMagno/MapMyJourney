@@ -72,7 +72,6 @@ import { ToastService } from '../../../../core/services/toast.service';
               </button>
             </div>
           </div>
-        }
 
         <section class="join-section">
           <h2 class="share-title">➕ Unirse a un Viaje</h2>

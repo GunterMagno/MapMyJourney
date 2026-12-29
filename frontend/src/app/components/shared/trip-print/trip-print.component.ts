@@ -1,6 +1,6 @@
 import { Component, Input, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { TripDetail, ExpenseWithDetails, Document } from '../../../core/models';
+import { TripDetail, ExpenseWithDetails } from '../../../core/models';
 import { ExportService } from '../../../core/services/export.service';
 import { DateFormatService } from '../../../core/services/date-format.service';
 import { ToastService } from '../../../core/services/toast.service';
@@ -12,9 +12,6 @@ import { ToastService } from '../../../core/services/toast.service';
  * - Itinerario por día
  * - Gastos detallados
  * - Documentos adjuntos
- *
- * @example
- * <app-trip-print [trip]="trip" [expenses]="expenses" [documents]="docs" [participants]="participants"></app-trip-print>
  */
 @Component({
   selector: 'app-trip-print',
@@ -44,7 +41,7 @@ import { ToastService } from '../../../core/services/toast.service';
           </div>
           <div>
             <strong>Participantes:</strong>
-            <span>{{ participants()?.length || 0 }}</span>
+            <span>{{ participants().length }}</span>
           </div>
         </div>
       </section>
@@ -64,10 +61,10 @@ import { ToastService } from '../../../core/services/toast.service';
           <tbody>
             @for (expense of expenses(); track expense.id) {
               <tr>
-                <td>{{ formatDate(expense.expenseDate || expense.date) }}</td>
+                <td>{{ formatDate(expense.date) }}</td>
                 <td>{{ expense.description }}</td>
                 <td>{{ expense.category }}</td>
-                <td>{{ expense.paidBy?.name || 'Desconocido' }}</td>
+                <td>{{ expense.payer?.name || 'Desconocido' }}</td>
                 <td>€{{ expense.amount | number:'1.2-2' }}</td>
               </tr>
             }
@@ -83,24 +80,9 @@ import { ToastService } from '../../../core/services/toast.service';
         </table>
       </section>
 
-      <section class="trip-print__documents" *ngIf="documents().length > 0">
-        <h2>📄 Documentos</h2>
-        <ul class="trip-print__documents-list">
-          @for (doc of documents(); track doc.id) {
-            <li class="trip-print__document-item">
-              <span class="trip-print__document-icon">{{ getTypeIcon(doc.type) }}</span>
-              <span class="trip-print__document-name">{{ doc.name }}</span>
-              <span class="trip-print__document-meta">
-                {{ doc.uploadedBy }} • {{ formatDate(doc.uploadedAt) }}
-              </span>
-            </li>
-          }
-        </ul>
-      </section>
-
       <footer class="trip-print__footer">
         <p>
-          Generado por MapMyJourney el {{ formatDate(new Date()) }}.
+          Generado por MapMyJourney el {{ currentDate() }}.
           Este documento es una copia impresa del viaje.
         </p>
       </footer>
@@ -199,39 +181,6 @@ import { ToastService } from '../../../core/services/toast.service';
       font-size: var(--font-size-medium);
     }
 
-    .trip-print__documents-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-    }
-
-    .trip-print__document-item {
-      display: flex;
-      align-items: center;
-      gap: var(--spacing-3);
-      padding: var(--spacing-3);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-color);
-      border-radius: var(--border-radius-small);
-      margin-bottom: var(--spacing-3);
-    }
-
-    .trip-print__document-icon {
-      font-size: 20px;
-      flex-shrink: 0;
-    }
-
-    .trip-print__document-name {
-      font-weight: var(--font-weight-semibold);
-      color: var(--text-main);
-    }
-
-    .trip-print__document-meta {
-      font-size: var(--font-size-extra-small);
-      color: var(--text-secondary);
-      margin-left: auto;
-    }
-
     .trip-print__footer {
       margin-top: var(--spacing-10);
       padding-top: var(--spacing-6);
@@ -308,10 +257,6 @@ export class TripPrintComponent {
   readonly expenses = this._expenses;
   @Input() set expensesInput(value: ExpenseWithDetails[] | undefined) { this._expenses.set(value || []); }
 
-  private _docs = signal<Document[]>([]);
-  readonly documents = this._docs;
-  @Input() set documentsInput(value: Document[] | undefined) { this._docs.set(value || []); }
-
   private _participants = signal<any[]>([]);
   readonly participants = this._participants;
   @Input() set participantsInput(value: any[] | undefined) { this._participants.set(value || []); }
@@ -320,16 +265,12 @@ export class TripPrintComponent {
     return this.dateFormatService.formatDisplayDate(date);
   }
 
-  totalExpenses(): number {
-    return this.expenses().reduce((sum, e) => sum + (e.amount || 0), 0);
+  currentDate(): string {
+    return this.dateFormatService.formatDisplayDate(new Date());
   }
 
-  getTypeIcon(type: string): string {
-    const icons: Record<string, string> = {
-      pdf: '📕', image: '🖼️', document: '📄', spreadsheet: '📊',
-      receipt: '🧾', booking: '🎫', passport: '🛂', other: '📎'
-    };
-    return icons[type] || '📄';
+  totalExpenses(): number {
+    return this.expenses().reduce((sum, e) => sum + (e.amount || 0), 0);
   }
 
   print(): void {

@@ -1,7 +1,7 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { DataPersistenceService } from '../../../../services/data-persistence.service';
 import { ToastService } from '../../../../core/services/toast.service';
 
@@ -109,7 +109,7 @@ interface Poll {
           <!-- Votaciones existentes -->
           <h2 class="polls-section-title">Votaciones Activas</h2>
 
-          <div class="polls-list" *ngIf="polls.length > 0; else noPolls">
+          <div class="polls-list" *ngIf="polls.length > 0">
             @for (poll of polls; track poll.id) {
               <div class="polls-poll-card" [class.polls-poll-card--closed]="poll.isClosed">
                 <div class="polls-poll-header">

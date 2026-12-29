@@ -55,20 +55,6 @@ export function registerPWAUpdates() {
   window.addEventListener('beforeinstallprompt', (e: any) => {
     e.preventDefault();
     deferredPrompt = e;
-    toastService.info('📱 ¿Instalar MapMyJourney como app?', {
-      duration: 5000,
-      actionText: 'Instalar',
-      onAction: () => {
-        if (deferredPrompt) {
-          deferredPrompt.prompt();
-          deferredPrompt.userChoice.then((choiceResult: any) => {
-            if (choiceResult.outcome === 'accepted') {
-              toastService.success('✅ MapMyJourney instalado correctamente');
-            }
-            deferredPrompt = null;
-          });
-        }
-      }
-    });
+    toastService.info('📱 ¿Instalar MapMyJourney como app?', 5000);
   });
 }

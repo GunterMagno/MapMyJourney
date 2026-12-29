@@ -1,6 +1,15 @@
 import { Component, Input, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Trip, Activity } from '../../../../../core/models';
+import { Trip } from '../../../../../core/models';
+
+interface Activity {
+  icon: string;
+  title: string;
+  time: string;
+  location: string;
+  lat?: number;
+  lng?: number;
+}
 
 /**
  * Vista de mapa del viaje.

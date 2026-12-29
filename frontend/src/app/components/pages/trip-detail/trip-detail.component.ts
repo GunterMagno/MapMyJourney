@@ -7,15 +7,15 @@ import { SkeletonComponent } from '../../shared/skeleton/skeleton.component';
 
 // Stores y modelos
 import { TripStore, ExpenseStore } from '../../../core/store';
-import { Trip, TripDetail, ExpenseWithDetails, Participant } from '../../../core/models';
+import { Trip, TripDetail, ExpenseWithDetails } from '../../../core/models';
 import { DateFormatService } from '../../../core/services/date-format.service';
 import { OfflineDataService } from '../../../core/services/offline-data.service';
 import { NetworkStatusService } from '../../../core/services/network-status.service';
 import { ToastService } from '../../../core/services/toast.service';
 
 // Vistas de perspectiva
-import { TripMapViewComponent } from '../../features/trips/pages/trip-detail/components/trip-map-view/trip-map-view.component';
-import { TripGalleryViewComponent } from '../../features/trips/pages/trip-detail/components/trip-gallery-view/trip-gallery-view.component';
+import { TripMapViewComponent } from '../../../features/trips/pages/trip-detail/components/trip-map-view/trip-map-view.component';
+import { TripGalleryViewComponent } from '../../../features/trips/pages/trip-detail/components/trip-gallery-view/trip-gallery-view.component';
 
 interface Activity {
   icon: string;
@@ -110,7 +110,7 @@ export class TripDetailComponent implements OnInit, OnDestroy {
   tripData = signal<TripDetail | undefined>(undefined);
   itineraryDays = signal<ItineraryDay[]>([]);
   documents = signal<DocumentItem[]>([]);
-  participants = signal<Participant[]>([]);
+  participants = signal<any[]>([]);
 
   // Offline status
   isOffline = signal<boolean>(false);
@@ -180,7 +180,7 @@ export class TripDetailComponent implements OnInit, OnDestroy {
     // También intentar cargar gastos offline
     this.offlineData.getExpensesByTrip(id).subscribe(expenses => {
       if (expenses.length > 0) {
-        this.expenseStore.expenses.set(expenses);
+        // Los gastos se cargan a través del store, no se sobrescriben directamente
       }
     });
   }

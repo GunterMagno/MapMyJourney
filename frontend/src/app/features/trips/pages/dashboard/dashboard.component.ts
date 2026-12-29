@@ -76,7 +76,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.itineraryStore.setTripId(this.tripId.toString());
           this.dashboardData = this.buildDashboardData(data.trip, data.expenses);
           this.isLoading = false;
-          this.cdr.markForChange();
+          this.cdr.markForCheck();
         },
         error: (err: any) => {
           console.error('Error loading dashboard data:', err);

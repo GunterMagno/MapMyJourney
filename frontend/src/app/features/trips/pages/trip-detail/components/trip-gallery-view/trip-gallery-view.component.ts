@@ -1,6 +1,15 @@
 import { Component, Input, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Document } from '../../../../../core/models';
+
+interface DocumentItem {
+  id: string | number;
+  name: string;
+  type: string;
+  uploadedBy: string;
+  uploadedAt: Date | string;
+  offline?: boolean;
+  fileUrl?: string;
+}
 
 /**
  * Vista de galería del viaje.
@@ -195,14 +204,14 @@ import { Document } from '../../../../../core/models';
   `]
 })
 export class TripGalleryViewComponent {
-  private docsSignal = signal<Document[]>([]);
+  private docsSignal = signal<DocumentItem[]>([]);
 
   readonly docs = this.docsSignal;
 
-  @Input() set documents(value: Document[] | undefined) {
+  @Input() set documents(value: DocumentItem[] | undefined) {
     this.docsSignal.set(value || []);
   }
-  get documents(): Document[] {
+  get documents(): DocumentItem[] {
     return this.docsSignal();
   }
 

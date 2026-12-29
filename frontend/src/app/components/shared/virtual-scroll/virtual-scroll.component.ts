@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, inject, signal, computed, effect, AfterViewInit, OnDestroy, ElementRef, ViewChild, ContentChild, TemplateRef } from '@angular/core';
+import { Component, Input, Output, EventEmitter, signal, computed, effect, AfterViewInit, OnDestroy, ElementRef, ViewChild, ContentChild, TemplateRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 /**
@@ -33,9 +33,9 @@ import { CommonModule } from '@angular/common';
       <div class="virtual-scroll__spacer-start" [style.height.px]="startSpacerHeight()"></div>
 
       <div class="virtual-scroll__items">
-        @for (item of visibleItems(); track trackBy(index, item)) {
-          <div class="virtual-scroll__item" [style.top.px]="itemTop(index)">
-            <ng-container *ngTemplateOutlet="itemTemplate; context: { $implicit: item, index: startClamped() + index }"></ng-container>
+        @for (item of visibleItems(); let i = $index; track trackBy(i, item)) {
+          <div class="virtual-scroll__item" [style.top.px]="itemTop(i)">
+            <ng-container *ngTemplateOutlet="itemTemplate; context: { $implicit: item, index: startClamped() + i }"></ng-container>
           </div>
         }
       </div>
@@ -83,33 +83,33 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
   @ContentChild(TemplateRef) itemTemplate?: TemplateRef<any>;
   @ViewChild('viewport', { static: true }) viewport?: ElementRef<HTMLElement>;
 
-  private scrollListener?: () => void;
+  private scrollListener: ((e: Event) => void) | null = null;
   private resizeObserver?: ResizeObserver;
 
-  scrollTop = signal(0);
-  viewportHeight = signal(0);
+  private _scrollTop = signal(0);
+  private _viewportHeight = signal(0);
 
-  totalHeight = computed(() => this.items().length * this.itemHeight);
-  startIndex = computed(() => Math.floor(this.scrollTop() / this.itemHeight));
+  totalHeight = computed(() => this.items.length * this.itemHeight);
+  startIndex = computed(() => Math.floor(this._scrollTop() / this.itemHeight));
   endIndex = computed(() => Math.min(
-    this.items().length,
-    Math.ceil((this.scrollTop() + this.viewportHeight()) / this.itemHeight) + this.buffer
+    this.items.length,
+    Math.ceil((this._scrollTop() + this._viewportHeight()) / this.itemHeight) + this.buffer
   ));
   startClamped = computed(() => Math.max(0, this.startIndex() - this.buffer));
-  visibleItems = computed(() => this.items().slice(this.startClamped(), this.endIndex()));
+  visibleItems = computed(() => this.items.slice(this.startClamped(), this.endIndex()));
   startSpacerHeight = computed(() => this.startClamped() * this.itemHeight);
-  endSpacerHeight = computed(() => Math.max(0, (this.items().length - this.endIndex()) * this.itemHeight));
+  endSpacerHeight = computed(() => Math.max(0, (this.items.length - this.endIndex()) * this.itemHeight));
 
   constructor() {
     effect(() => {
-      if (this.viewport() && this.items().length > 0) {
+      if (this.viewport && this.items.length > 0) {
         this.adjustScrollPosition();
       }
     });
   }
 
   ngAfterViewInit(): void {
-    this.viewportHeight.set(this.viewport()?.nativeElement.clientHeight || 0);
+    this._viewportHeight.set(this.viewport?.nativeElement.clientHeight || 0);
     this.setupScrollListener();
     this.setupResizeObserver();
   }
@@ -134,7 +134,7 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
 
     this.scrollListener = (e: Event) => {
       const target = e.target as HTMLElement;
-      this.scrollTop.set(target.scrollTop);
+      this._scrollTop.set(target.scrollTop);
 
       if (target.scrollTop + target.clientHeight >= target.scrollHeight - 50) {
         this.scrolledToEnd.emit();
@@ -148,21 +148,21 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
     if (typeof ResizeObserver === 'undefined' || !this.viewport) return;
 
     this.resizeObserver = new ResizeObserver(() => {
-      this.viewportHeight.set(this.viewport()!.nativeElement.clientHeight);
+      this._viewportHeight.set(this.viewport!.nativeElement.clientHeight);
     });
 
     this.resizeObserver.observe(this.viewport.nativeElement);
   }
 
   private adjustScrollPosition(): void {
-    if (this.viewport && this.scrollTop() > this.viewport.nativeElement.scrollHeight - this.viewportHeight()) {
-      this.viewport.nativeElement.scrollTop = Math.max(0, this.viewport.nativeElement.scrollHeight - this.viewportHeight());
+    if (this.viewport && this._scrollTop() > this.viewport.nativeElement.scrollHeight - this._viewportHeight()) {
+      this.viewport.nativeElement.scrollTop = Math.max(0, this.viewport.nativeElement.scrollHeight - this._viewportHeight());
     }
   }
 
   onScroll(e: Event): void {
     const target = e.target as HTMLElement;
-    this.scrollTop.set(target.scrollTop);
+    this._scrollTop.set(target.scrollTop);
   }
 
   /**
@@ -171,6 +171,6 @@ export class VirtualScrollComponent implements AfterViewInit, OnDestroy {
   scrollToIndex(index: number): void {
     if (!this.viewport) return;
     const targetTop = index * this.itemHeight;
-    this.viewport.nativeElement.scrollTop = Math.max(0, Math.min(targetTop, this.totalHeight() - this.viewportHeight()));
+    this.viewport.nativeElement.scrollTop = Math.max(0, Math.min(targetTop, this.totalHeight() - this._viewportHeight()));
   }
 }

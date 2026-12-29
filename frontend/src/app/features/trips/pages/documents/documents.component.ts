@@ -2,7 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { DataPersistenceService } from '../../../services/data-persistence.service';
+import { DataPersistenceService } from '../../../../services/data-persistence.service';
 import { ToastService } from '../../../../core/services/toast.service';
 
 export interface DocumentItem {

@@ -1,8 +1,2 @@
-import { EventType, register } from 'angular/service-worker';
-
-register('ngsw-worker.js', {
-  enabled: true,
-  registrationStrategy: 'registerImmediately'
-});
-
-console.log('🔧 Service Worker registrado para MapMyJourney PWA');
+// Service worker personalizado registrado manualmente en sw-custom.js
+// Este archivo no se usa directamente

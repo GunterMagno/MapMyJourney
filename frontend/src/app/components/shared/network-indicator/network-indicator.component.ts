@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NetworkStatusService } from '../../../core/services/network-status.service';
 
@@ -101,17 +101,16 @@ import { NetworkStatusService } from '../../../core/services/network-status.serv
 })
 export class NetworkIndicatorComponent {
   networkStatus = inject(NetworkStatusService);
-  private wasOffline = false;
+  wasOffline = signal<boolean>(false);
 
   dismissOnline(): void {
-    this.wasOffline = false;
+    this.wasOffline.set(false);
   }
 
-  // Track if we were previously offline to show "restored" message
   constructor() {
     this.networkStatus.isOnline.subscribe(online => {
       if (!online) {
-        this.wasOffline = true;
+        this.wasOffline.set(true);
       }
     });
   }

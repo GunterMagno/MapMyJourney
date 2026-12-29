@@ -504,7 +504,7 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
     endDate: ''
   };
 
-  originalSettings: TripSettings = { ...this.tripSettings };
+  originalSettings: any = { ...this.tripSettings };
   isLoading = false;
   isSaved = true;
   errorMessage = '';
@@ -525,7 +525,6 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
     private fb: FormBuilder,
     private tripService: TripService,
     private toastService: ToastService,
-    private autoSaveStateService: AutoSaveStateService,
     private route: ActivatedRoute
   ) {
     this.inviteForm = this.fb.group({
@@ -545,7 +544,7 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-    this.autoSaveStateService.registerSaveCallback(null as any);
+
   }
 
   loadTripSettings(): void {
@@ -594,7 +593,7 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
         this.isSaved = true;
         this.successMessage = 'Configuración guardada correctamente';
         this.isLoading = false;
-        this.clearSuccessMessage();
+        this.clearMessages();
       },
       error: (error) => {
         this.errorMessage = 'Error al guardar la configuración';
@@ -615,12 +614,12 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
 
     if (this.isSaved && !isCurrentlySaved) {
       this.isSaved = false;
-      this.autoSaveStateService.setIsSaved(false);
+
       console.log('✏️ Cambios detectados, iniciando auto-save en 2.5 minutos');
       this.autoSaveSubject$.next();
     } else if (!this.isSaved && isCurrentlySaved) {
       this.isSaved = true;
-      this.autoSaveStateService.setIsSaved(true);
+
       console.log('✅ Cambios revertidos');
     }
   }
@@ -643,7 +642,7 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
     }
 
     this.isAutoSaving = true;
-    this.autoSaveStateService.setIsAutoSaving(true);
+
     console.log('💾 Guardando cambios automáticamente...');
 
     const updateData = {
@@ -659,15 +658,15 @@ export class TripSettingsComponent implements OnInit, OnDestroy {
         this.originalSettings = JSON.parse(JSON.stringify(this.tripSettings));
         this.isSaved = true;
         this.isAutoSaving = false;
-        this.autoSaveStateService.setIsAutoSaving(false);
-        this.autoSaveStateService.setIsSaved(true);
+
+  
         this.toastService.success('Configuración guardada correctamente');
         console.log('✅ Auto-save completado');
         resolve();
       },
       error: (error) => {
         this.isAutoSaving = false;
-        this.autoSaveStateService.setIsAutoSaving(false);
+
         this.toastService.error('Error al guardar la configuración');
         console.error('❌ Error en auto-save:', error);
         reject();

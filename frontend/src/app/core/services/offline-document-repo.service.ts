@@ -1,9 +1,21 @@
 import { Injectable, inject } from '@angular/core';
 import { IndexedDBService } from './indexed-db.service';
-import { Document } from '../models';
 
-export interface StoredDocument extends Document {
-  cachedData?: string; // base64 or blob URL for offline viewing
+export interface StoredDocument {
+  id?: string | number;
+  tripId?: string | number;
+  uploadedById?: string | number;
+  uploadedByName?: string;
+  name: string;
+  description?: string;
+  type: string;
+  fileUrl?: string;
+  fileSize?: number;
+  mimeType?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+  cachedData?: string;
+  cachedMimeType?: string;
   cachedAt?: number;
 }
 
@@ -52,7 +64,7 @@ export class OfflineDocumentRepo {
         cachedData: base64Data,
         cachedMimeType: mimeType,
         cachedAt: Date.now()
-      } as StoredDocument & { cachedData?: string; cachedMimeType?: string; cachedAt?: number });
+      });
     }
   }
 
