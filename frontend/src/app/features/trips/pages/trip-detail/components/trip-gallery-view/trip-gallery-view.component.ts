@@ -238,7 +238,7 @@ export class TripGalleryViewComponent {
     });
   }
 
-  openDocument(doc: Document): void {
+  openDocument(doc: DocumentItem): void {
     if (doc.fileUrl) {
       window.open(doc.fileUrl, '_blank');
     }
