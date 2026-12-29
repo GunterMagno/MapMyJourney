@@ -1,6 +1,33 @@
 <div class="trip-dashboard">
-  <!-- Loading State -->
-  <app-loading-spinner *ngIf="isLoading"></app-loading-spinner>
+  <!-- Loading State con esqueletos -->
+  <div class="dashboard-skeleton" *ngIf="isLoading && !dashboardData">
+    <div class="skeleton-row">
+      <div class="skeleton-col">
+        <app-skeleton type="rect" width="100%" height="120px"></app-skeleton>
+        <app-skeleton type="text" width="80%"></app-skeleton>
+        <app-skeleton type="text" width="60%"></app-skeleton>
+        <app-skeleton type="text" width="40%"></app-skeleton>
+      </div>
+      <div class="skeleton-col">
+        <app-skeleton type="rect" width="100%" height="120px"></app-skeleton>
+        <app-skeleton type="text" width="90%"></app-skeleton>
+        <app-skeleton type="text" width="70%"></app-skeleton>
+      </div>
+    </div>
+    <div class="skeleton-row">
+      <div class="skeleton-col">
+        <app-skeleton type="rect" width="100%" height="120px"></app-skeleton>
+        <app-skeleton type="text" width="85%"></app-skeleton>
+        <app-skeleton type="text" width="65%"></app-skeleton>
+        <app-skeleton type="text" width="50%"></app-skeleton>
+      </div>
+      <div class="skeleton-col">
+        <app-skeleton type="rect" width="100%" height="120px"></app-skeleton>
+        <app-skeleton type="text" width="75%"></app-skeleton>
+        <app-skeleton type="text" width="55%"></app-skeleton>
+      </div>
+    </div>
+  </div>
 
   <!-- Error State -->
   <div class="trip-dashboard__error" *ngIf="error && !isLoading">
@@ -10,14 +37,14 @@
   <!-- Dashboard Grid -->
   <div class="trip-dashboard__grid" *ngIf="dashboardData && !isLoading">
     <!-- Fila Superior: Itinerario + Documentos -->
-    <div class="trip-dashboard__row">
-      <div class="trip-dashboard__widget">
+    <div class="trip-dashboard__row grid grid-item--span-12">
+      <div class="trip-dashboard__widget grid-item--span-6">
         <app-dashboard-itinerary-widget
           [days]="dashboardData.itinerary"
         ></app-dashboard-itinerary-widget>
       </div>
 
-      <div class="trip-dashboard__widget">
+      <div class="trip-dashboard__widget grid-item--span-6">
         <app-dashboard-documents-widget
           [documents]="dashboardData.documents"
         ></app-dashboard-documents-widget>
@@ -25,14 +52,14 @@
     </div>
 
     <!-- Fila Inferior: Gastos + Votaciones -->
-    <div class="trip-dashboard__row">
-      <div class="trip-dashboard__widget">
+    <div class="trip-dashboard__row grid grid-item--span-12">
+      <div class="trip-dashboard__widget grid-item--span-6">
         <app-dashboard-expenses-widget
           [expenses]="dashboardData.expenses"
         ></app-dashboard-expenses-widget>
       </div>
 
-      <div class="trip-dashboard__widget">
+      <div class="trip-dashboard__widget grid-item--span-6">
         <app-dashboard-polls-widget
           [polls]="dashboardData.polls"
         ></app-dashboard-polls-widget>

@@ -131,4 +131,43 @@
     color: var(--text-main);
     text-align: right;
   }
+
+  /* ============================================
+     SKELETON LOADING STATES
+     ============================================ */
+  .dashboard-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    padding: var(--spacing-4);
+
+    .skeleton-row {
+      display: flex;
+      gap: var(--spacing-4);
+      flex-wrap: wrap;
+
+      @include tablet {
+        flex-wrap: nowrap;
+      }
+    }
+
+    .skeleton-col {
+      flex: 1;
+      min-width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: var(--spacing-3);
+    }
+  }
+
+  /* Responsive adjustments for dashboard grid */
+  .trip-dashboard__grid {
+    @include tablet {
+      grid-template-columns: 1fr;
+    }
+
+    @include desktop {
+      grid-template-columns: 1.5fr 1fr;
+    }
+  }
 }
