@@ -223,7 +223,7 @@
                 </header>
                 <p class="trip-detail__expense-description">{{ expense.category }}</p>
                 <footer class="trip-detail__expense-meta">
-                  <span class="trip-detail__expense-payer">{{ expense.payer?.name || 'Desconocido' }}</span>
+                  <span class="trip-detail__expense-payer">{{ expense.payerId || 'Desconocido' }}</span>
                   <span class="trip-detail__expense-date">{{ formatDate(expense.date) }}</span>
                   <button
                     class="trip-detail__expense-delete"

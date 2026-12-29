@@ -1,6 +1,6 @@
 import { Component, Input, OnInit, OnDestroy, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Trip } from '../../../../core/models';
+import { Trip } from '../../../../../core/models';
 
 interface Activity {
   icon: string;
