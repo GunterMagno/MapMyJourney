@@ -1,4 +1,4 @@
-import { ApplicationConfig, EnvironmentInjector, inject, PLATFORM_ID } from '@angular/core';
+import { ApplicationConfig, EnvironmentInjector, inject, PLATFORM_ID, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideRouter, withPreloading, PreloadAllModules } from '@angular/router';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
