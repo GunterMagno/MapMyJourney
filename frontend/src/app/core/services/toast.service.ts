@@ -1,11 +1,20 @@
 import { Injectable, NgZone } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 
+export type ToastType = 'success' | 'error' | 'info' | 'warning';
+
+export interface ToastAction {
+  label: string;
+  onAction: () => void;
+}
+
 export interface Toast {
   id: string;
   message: string;
-  type: 'success' | 'error' | 'info' | 'warning';
+  type: ToastType;
   duration?: number;
+  action?: ToastAction;
+  showProgress?: boolean;
 }
 
 @Injectable({
@@ -14,6 +23,7 @@ export interface Toast {
 export class ToastService {
   private toasts$ = new BehaviorSubject<Toast[]>([]);
   private timeoutMap = new Map<string, any>();
+  private static counter = 0;
 
   constructor(private ngZone: NgZone) {}
 
@@ -21,19 +31,30 @@ export class ToastService {
     return this.toasts$.asObservable();
   }
 
-  show(message: string, type: 'success' | 'error' | 'info' | 'warning' = 'info', duration: number = 3000): void {
-    const id = `toast-${Date.now()}-${Math.random()}`;
+  private generateId(): string {
+    return `toast-${Date.now()}-${++ToastService.counter}`;
+  }
+
+  show(
+    message: string,
+    type: ToastType = 'info',
+    duration: number = 3000,
+    options?: { action?: ToastAction; showProgress?: boolean }
+  ): void {
+    const id = this.generateId();
     const toast: Toast = {
       id,
       message,
       type,
-      duration
+      duration,
+      action: options?.action,
+      showProgress: options?.showProgress ?? false
     };
 
     const currentToasts = this.toasts$.getValue();
     this.toasts$.next([...currentToasts, toast]);
 
-    // Auto-remove after duration (FUERA de Angular para mayor control)
+    // Auto-remove after duration
     if (duration > 0) {
       this.ngZone.runOutsideAngular(() => {
         const timeoutId = setTimeout(() => {
@@ -41,26 +62,35 @@ export class ToastService {
             this.remove(id);
           });
         }, duration);
-        
         this.timeoutMap.set(id, timeoutId);
       });
     }
   }
 
-  success(message: string, duration: number = 3000): void {
-    this.show(message, 'success', duration);
+  success(message: string, duration: number = 3000, options?: { action?: ToastAction }): void {
+    this.show(message, 'success', duration, options);
   }
 
-  error(message: string, duration: number = 5000): void {
-    this.show(message, 'error', duration);
+  error(message: string, duration: number = 5000, options?: { action?: ToastAction }): void {
+    this.show(message, 'error', duration, options);
   }
 
-  info(message: string, duration: number = 3000): void {
-    this.show(message, 'info', duration);
+  info(message: string, duration: number = 3000, options?: { action?: ToastAction }): void {
+    this.show(message, 'info', duration, options);
   }
 
-  warning(message: string, duration: number = 4000): void {
-    this.show(message, 'warning', duration);
+  warning(message: string, duration: number = 4000, options?: { action?: ToastAction }): void {
+    this.show(message, 'warning', duration, options);
+  }
+
+  /**
+   * Muestra un toast con acción de deshacer (útil para eliminaciones).
+   */
+  undo(message: string, onUndo: () => void, duration: number = 5000): void {
+    this.show(message, 'warning', duration, {
+      action: { label: 'Deshacer', onAction: onUndo },
+      showProgress: true
+    });
   }
 
   remove(id: string): void {
@@ -82,4 +112,3 @@ export class ToastService {
     this.toasts$.next([]);
   }
 }
-

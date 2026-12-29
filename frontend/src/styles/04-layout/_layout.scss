@@ -1,20 +1,60 @@
-// Basic grid
+// ============================================
+// MEDIA QUERIES - Mobile-first approach
+// ============================================
+@mixin mobile {
+  @media (min-width: var(--breakpoint-mobile)) {
+    @content;
+  }
+}
+
+@mixin tablet {
+  @media (min-width: var(--breakpoint-tablet)) {
+    @content;
+  }
+}
+
+@mixin desktop {
+  @media (min-width: var(--breakpoint-desktop)) {
+    @content;
+  }
+}
+
+@mixin large-desktop {
+  @media (min-width: var(--breakpoint-large-desktop)) {
+    @content;
+  }
+}
+
+@mixin xl {
+  @media (min-width: var(--breakpoint-xl)) {
+    @content;
+  }
+}
+
+// ============================================
+// BASIC GRID
+// ============================================
 .grid {
   display: grid;
   gap: var(--spacing-6);
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: 1fr;
 }
 
-// Responsive
-@media (max-width: var(--breakpoint-tablet)) {
+@include tablet {
   .grid {
     grid-template-columns: repeat(3, 1fr);
   }
 }
 
-@media (max-width: var(--breakpoint-mobile)) {
+@include desktop {
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@include xl {
+  .grid {
+    grid-template-columns: repeat(12, 1fr);
   }
 }
 
@@ -26,10 +66,13 @@
 .grid-item--span-12 { grid-column: span 12; }
 
 
-// Flex
+// ============================================
+// FLEX UTILITIES
+// ============================================
 .flex {
   display: flex;
   gap: var(--spacing-6);
+  flex-wrap: wrap;
 }
 
 .flex--center {
@@ -41,10 +84,75 @@
   flex-direction: column;
 }
 
-// Container
+.flex--wrap {
+  flex-wrap: wrap;
+}
+
+.flex--nowrap {
+  flex-wrap: nowrap;
+}
+
+.flex--1 {
+  flex: 1;
+}
+
+// ============================================
+// CONTAINER
+// ============================================
 .container {
   width: 100%;
-  max-width: var(--breakpoint-desktop);
+  max-width: var(--container-max-width);
   margin: 0 auto;
   padding: 0 var(--spacing-4);
+}
+
+@include tablet {
+  .container {
+    max-width: var(--container-tablet-max);
+  }
+}
+
+@include desktop {
+  .container {
+    max-width: var(--container-desktop-max);
+  }
+}
+
+@include xl {
+  .container {
+    max-width: var(--container-xl-max);
+  }
+}
+
+// ============================================
+// HIDDEN UTILITIES (responsive visibility)
+// ============================================
+.hidden-mobile {
+  display: none;
+}
+
+@include tablet {
+  .hidden-mobile {
+    display: block;
+  }
+}
+
+.hidden-tablet {
+  display: block;
+}
+
+@include tablet {
+  .hidden-tablet {
+    display: none;
+  }
+}
+
+.hidden-desktop {
+  display: block;
+}
+
+@include desktop {
+  .hidden-desktop {
+    display: none;
+  }
 }

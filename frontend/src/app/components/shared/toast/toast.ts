@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ToastService, Toast } from '../../../core/services/toast.service';
+import { ToastService, Toast, ToastAction } from '../../../core/services/toast.service';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 
@@ -8,9 +8,10 @@ import { takeUntil } from 'rxjs/operators';
  * Toast notification component.
  * Features:
  * - Auto-dismisses based on duration set in ToastService
+ * - Action buttons (undo, retry, etc.)
+ * - Progress bar for auto-dismiss
  * - Unidirectional Data Flow: subscribes to ToastService
  * - Displays success, error, warning, info notifications
- * - FASE 2: Services and RxJS implementation
  */
 @Component({
   selector: 'app-toast',
@@ -26,7 +27,6 @@ export class ToastComponent implements OnInit, OnDestroy {
   constructor(private toastService: ToastService) {}
 
   ngOnInit(): void {
-    // Subscribe to toast list from service
     this.toastService.getToasts()
       .pipe(takeUntil(this.destroy$))
       .subscribe(toasts => {
@@ -39,6 +39,16 @@ export class ToastComponent implements OnInit, OnDestroy {
    */
   removeToast(id: string): void {
     this.toastService.remove(id);
+  }
+
+  /**
+   * Executes the toast action if defined.
+   */
+  executeAction(toast: Toast): void {
+    if (toast.action) {
+      toast.action.onAction();
+    }
+    this.removeToast(toast.id);
   }
 
   /**

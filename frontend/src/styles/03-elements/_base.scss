@@ -140,3 +140,79 @@ p {
 small { 
   font-size: var(--font-size-extra-small); 
 }
+
+/* ============================================
+   ESTILOS DE IMPRESIÓN - Itinerarios y gastos
+   ============================================ */
+@media print {
+  * {
+    background: transparent !important;
+    color: #000 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  a, a:visited {
+    text-decoration: underline;
+  }
+
+  .no-print,
+  header,
+  footer,
+  .sidebar,
+  .header__mobile-menu,
+  .header__hamburger,
+  .header__btn,
+  .header__profile-btn,
+  .sidebar__save-button,
+  .sidebar__chat-button,
+  .toast,
+  .loading-spinner,
+  .skeleton,
+  [aria-hidden="true"] {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  body {
+    font-size: 12pt;
+    line-height: 1.4;
+    color: #000;
+    background: #fff !important;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    page-break-after: avoid;
+    color: #000;
+  }
+
+  p, span, div {
+    orphans: 3;
+    widows: 3;
+  }
+
+  table, .expense-item, .activity-item, .document-item {
+    page-break-inside: avoid;
+    border: 1px solid #000;
+  }
+
+  .print-header {
+    border-bottom: 2px solid #000;
+    padding-bottom: var(--spacing-4);
+    margin-bottom: var(--spacing-8);
+  }
+
+  .print-trip-info {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: var(--spacing-6);
+  }
+
+  @page {
+    margin: 2cm;
+    size: A4 portrait;
+  }
+}

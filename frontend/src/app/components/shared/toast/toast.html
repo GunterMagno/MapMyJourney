@@ -1,23 +1,36 @@
 <div class="toast-container">
   @for (toast of toasts; track toast.id) {
-    <div [class]="getToastClass(toast)" role="status" aria-live="polite">
+    <div
+      [class]="getToastClass(toast)"
+      [class.toast--progress]="toast.showProgress"
+      role="status"
+      aria-live="polite"
+      [attr.aria-label]="toast.message">
       <span class="toast__icon">
         @switch (toast.type) {
-          @case ('success') {
-            ✓
-          }
-          @case ('error') {
-            ✕
-          }
-          @case ('warning') {
-            ⚠
-          }
-          @case ('info') {
-            ℹ
-          }
+          @case ('success') { ✓ }
+          @case ('error') { ✕ }
+          @case ('warning') { ⚠ }
+          @case ('info') { ℹ }
         }
       </span>
       <span class="toast__message">{{ toast.message }}</span>
+
+      @if (toast.action) {
+        <button
+          class="toast__action-btn"
+          (click)="executeAction(toast)"
+          aria-label="{{ toast.action.label }}">
+          {{ toast.action.label }}
+        </button>
+      }
+
+      @if (toast.showProgress) {
+        <div class="toast__progress">
+          <div class="toast__progress-bar"></div>
+        </div>
+      }
+
       <button
         class="toast__close-btn"
         (click)="removeToast(toast.id)"

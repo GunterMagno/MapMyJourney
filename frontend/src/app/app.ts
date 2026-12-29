@@ -1,12 +1,14 @@
-import { Component, signal, OnInit, inject } from '@angular/core';
+import { Component, signal, OnInit, inject, PLATFORM_ID } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { ToastComponent } from './components/shared/toast/toast';
 import { LoadingComponent } from './components/shared/loading/loading';
 import { AuthService } from './services/auth.service';
+import { registerPWAUpdates } from './pwa/sw-register';
 
 /**
  * Root component.
- * Includes global components (Toast, Loading), and verifies token.
+ * Includes global components (Toast, Loading), verifies token y registra PWA.
  */
 @Component({
   selector: 'app-root',
@@ -18,8 +20,14 @@ import { AuthService } from './services/auth.service';
 export class AppComponent implements OnInit {
   protected readonly title = signal('frontend');
   private authService = inject(AuthService);
+  private platformId = inject(PLATFORM_ID);
 
   ngOnInit(): void {
+    // Inicializar PWA (solo en navegador)
+    if (isPlatformBrowser(this.platformId)) {
+      registerPWAUpdates();
+    }
+
     // Verify token in background (non-blocking)
     if (this.authService.hasValidToken()) {
       this.authService.verifyToken().subscribe({

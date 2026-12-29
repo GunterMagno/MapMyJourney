@@ -87,21 +87,18 @@
     --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.12);
     --shadow-xl: 0 20px 25px rgba(0, 0, 0, 0.15);
 
-    /* Breakpoints - Min Width */
+    /* Breakpoints - Min Width (mobile-first) */
     --breakpoint-mobile: 640px;
     --breakpoint-tablet: 768px;
     --breakpoint-desktop: 1024px;
     --breakpoint-large-desktop: 1280px;
-
-    /* Breakpoints - Max Width (anteriores al siguiente) */
-    --breakpoint-mobile-max: 639px;
-    --breakpoint-tablet-max: 767px;
-    --breakpoint-desktop-max: 1023px;
+    --breakpoint-xl: 1536px;
 
     /* Container Sizes */
     --container-max-width: 1400px;
     --container-tablet-max: 768px;
     --container-desktop-max: 1024px;
+    --container-xl-max: 1280px;
 
     /* Transitions */
     --transition-slow: 0.6s ease-in-out;
@@ -133,6 +130,15 @@
     --spacing-22: 5.5rem;
     --spacing-23: 5.75rem;
     --spacing-24: 6rem;
+
+    /* Z-Index scale */
+    --z-index-dropdown: 100;
+    --z-index-sticky: 200;
+    --z-index-fixed: 300;
+    --z-index-modal-backdrop: 400;
+    --z-index-modal: 500;
+    --z-index-popover: 600;
+    --z-index-toast: 700;
 }
 
 .dark-mode,
